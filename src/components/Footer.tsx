@@ -1,0 +1,52 @@
+import { ArrowUp, Github, Linkedin, Mail } from 'lucide-react';
+
+export function Footer() {
+  return (
+    <footer className="border-t border-slate-800/80 bg-[#0B1120] py-10">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6">
+        <div className="text-center sm:text-left">
+          <p className="text-sm font-medium text-slate-200">João Paulo Gomes</p>
+          <p className="mt-1 text-xs text-slate-400">
+            Engenheiro de Software · Full-Stack &amp; Inteligência de Dados
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <a
+            href="https://github.com/jpsc17"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            className="rounded-lg border border-slate-800 bg-[#111827] p-2 text-slate-400 transition-colors hover:border-slate-700 hover:text-white"
+          >
+            <Github className="h-4 w-4" />
+          </a>
+          <a
+            href="https://www.linkedin.com/in/jo%C3%A3o-paulo-gomes-03036a308/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            className="rounded-lg border border-slate-800 bg-[#111827] p-2 text-slate-400 transition-colors hover:border-slate-700 hover:text-sky-400"
+          >
+            <Linkedin className="h-4 w-4" />
+          </a>
+          <a
+            href="mailto:Jppsc2005@gmail.com"
+            aria-label="E-mail"
+            className="rounded-lg border border-slate-800 bg-[#111827] p-2 text-slate-400 transition-colors hover:border-slate-700 hover:text-emerald-400"
+          >
+            <Mail className="h-4 w-4" />
+          </a>
+          <a
+            href="#topo"
+            aria-label="Voltar ao topo"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-[#111827] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:text-white"
+          >
+            <ArrowUp className="h-3.5 w-3.5" />
+            <span>Topo</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}

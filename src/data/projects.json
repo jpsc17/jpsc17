@@ -1,0 +1,217 @@
+[
+  {
+    "id": "synapse-ai",
+    "name": "SYNAPSE AI",
+    "tagline": "Descoberta explicável, governança humana e integração auditável de dados",
+    "description": "Plataforma full-stack para ingestão, análise explicável e integração auditável de fontes de dados tabulares, combinando interface React/TypeScript com API FastAPI, Pandas e PostgreSQL.",
+    "stack": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+      "FastAPI",
+      "Python",
+      "Pandas",
+      "PostgreSQL",
+      "Docker"
+    ],
+    "category": "Full-Stack",
+    "repoUrl": "https://github.com/jpsc17/synapse-ai",
+    "liveUrl": "https://synapse-ai-six-puce.vercel.app",
+    "allowIframe": false,
+    "featured": true,
+    "isPrivate": false,
+    "iframeBlockedReason": "Esta aplicação define X-Frame-Options: DENY por segurança e deve ser aberta diretamente em uma nova aba."
+  },
+  {
+    "id": "raizes-delivery",
+    "name": "Raízes Delivery App",
+    "tagline": "Sistema completo de delivery, pedidos em tempo real e gestão para restaurantes",
+    "description": "Plataforma comercial desacoplada (SPA React + API REST Flask) que automatiza pedidos de ponta a ponta sem intermediários e oferece painel administrativo em tempo real para cozinha e gerência.",
+    "stack": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+      "TanStack Query",
+      "Python",
+      "Flask",
+      "SQLAlchemy",
+      "PostgreSQL"
+    ],
+    "category": "Full-Stack",
+    "repoUrl": "",
+    "liveUrl": "https://ra-zes-delivery-app.vercel.app",
+    "allowIframe": true,
+    "featured": true,
+    "isPrivate": true
+  },
+  {
+    "id": "gestao-designacoes-seduc",
+    "name": "Gestão de Designações — SEDUC-PA",
+    "tagline": "Plataforma GovTech para acompanhamento da rede, vínculos e equipes gestoras",
+    "description": "Aplicação institucional para a SAGEP/SEDUC-PA desenvolvida em Next.js 16 e Drizzle ORM sobre Neon PostgreSQL, estruturando conferência de vínculos e planejamento de designações escolares.",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Drizzle ORM",
+      "PostgreSQL",
+      "NextAuth",
+      "Recharts"
+    ],
+    "category": "Full-Stack",
+    "repoUrl": "",
+    "liveUrl": "https://sistema-designa-oes.vercel.app",
+    "allowIframe": true,
+    "featured": true,
+    "isPrivate": true
+  },
+  {
+    "id": "sistema-seduc",
+    "name": "SEDUC-PA · Resultados e Bonificação Escolar",
+    "tagline": "Consolidação de indicadores, cálculo de desempate e premiação da rede estadual",
+    "description": "Ambiente integrado de ETL em Python e PostgreSQL/PLpgSQL acoplado a um painel Next.js analítico para validação estatística e consulta pública dos resultados das escolas estaduais do Pará.",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Recharts",
+      "PostgreSQL",
+      "PLpgSQL",
+      "Python"
+    ],
+    "category": "Full-Stack",
+    "repoUrl": "https://github.com/jpsc17/Sistema-seduc",
+    "liveUrl": "https://sistema-seduc-psi.vercel.app",
+    "allowIframe": true,
+    "featured": true,
+    "isPrivate": false
+  },
+  {
+    "id": "ponto-sagep-seduc",
+    "name": "Ponto SAGEP • SEDUC-PA",
+    "tagline": "Controle de frequência eletrônica com perímetro institucional e backend em Rust",
+    "description": "Sistema GovTech para registro diário de ponto, gestão segura de ocorrências/atestados, emissão de espelho mensal e fechamento eletrônico com visto da chefia, construído com Rust (Axum + SQLx) e React.",
+    "stack": [
+      "Rust",
+      "Axum",
+      "SQLx",
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+      "PostgreSQL",
+      "Docker"
+    ],
+    "category": "Full-Stack",
+    "repoUrl": "",
+    "liveUrl": "",
+    "allowIframe": false,
+    "featured": true,
+    "isPrivate": true
+  },
+  {
+    "id": "prosolar-landing",
+    "name": "Pró-Solar Engenharia",
+    "tagline": "Landing page de alta conversão com simulador solar fotovoltaico em tempo real",
+    "description": "Plataforma web moderna para apresentação de projetos de energia solar, dimensionamento instantâneo de sistemas fotovoltaicos e captação qualificada para perfis residenciais, comerciais e industriais.",
+    "stack": [
+      "React",
+      "TypeScript",
+      "TanStack Start",
+      "Vite",
+      "Tailwind CSS",
+      "Radix UI",
+      "Recharts",
+      "Zod"
+    ],
+    "category": "Front-end",
+    "repoUrl": "https://github.com/jpsc17/prosolar-landing",
+    "liveUrl": "https://prosolar-landing.vercel.app",
+    "allowIframe": true,
+    "featured": true,
+    "isPrivate": false
+  },
+  {
+    "id": "resmart-construtora",
+    "name": "Resmart Construtora",
+    "tagline": "Portal institucional de engenharia e construção civil de alto padrão",
+    "description": "Experiência web responsiva apresentando portfólio de empreendimentos, frentes de atuação em obras da COP-30 e habitação financiada, com arquitetura moderna em React e TanStack.",
+    "stack": [
+      "React",
+      "TypeScript",
+      "TanStack Start",
+      "Vite",
+      "Tailwind CSS",
+      "Radix UI",
+      "Zod"
+    ],
+    "category": "Front-end",
+    "repoUrl": "",
+    "liveUrl": "https://resmart-launchpad.vercel.app",
+    "allowIframe": true,
+    "featured": true,
+    "isPrivate": true
+  },
+  {
+    "id": "porsche-sales-dashboard",
+    "name": "Porsche Sales Intelligence",
+    "tagline": "Dashboard executiva interativa de vendas com filtros em cascata e auditoria",
+    "description": "Transformação completa de dados brutos via pipeline Python auditado em uma dashboard executiva interativa com Chart.js, KPIs dinâmicos, filtros cruzados e sistema visual sob medida.",
+    "stack": [
+      "HTML5",
+      "CSS3",
+      "JavaScript",
+      "Chart.js",
+      "Python",
+      "GitHub Pages"
+    ],
+    "category": "Dados & BI",
+    "repoUrl": "https://github.com/jpsc17/porsche-sales-dashboard",
+    "liveUrl": "https://jpsc17.github.io/porsche-sales-dashboard/",
+    "allowIframe": true,
+    "featured": true,
+    "isPrivate": false
+  },
+  {
+    "id": "sgep-sistema-educacional",
+    "name": "SGEP — Painel de Inteligência Educacional",
+    "tagline": "Painel gerencial de alta performance para análise visual da rede escolar (SEDUC/PA)",
+    "description": "Dashboard estático interativo construído para análise territorial e estatística de indicadores educacionais do Pará, integrando gráficos Chart.js, mapas temáticos e tooling de dados em Python.",
+    "stack": [
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "Chart.js",
+      "Python",
+      "GitHub Pages"
+    ],
+    "category": "Dados & BI",
+    "repoUrl": "https://github.com/jpsc17/SIstema-Educacional",
+    "liveUrl": "https://jpsc17.github.io/SIstema-Educacional/",
+    "allowIframe": true,
+    "featured": false,
+    "isPrivate": false
+  },
+  {
+    "id": "cart-page",
+    "name": "Cart-Page · Bio Interativa",
+    "tagline": "Cartão de visitas digital responsivo com Dark/Light Mode e QR Code",
+    "description": "Interface minimalista e leve de apresentação profissional e centralização de links sociais com alternância de tema, micro-interações em CSS e acesso instantâneo via QR Code.",
+    "stack": [
+      "HTML5",
+      "CSS3",
+      "JavaScript",
+      "GitHub Pages"
+    ],
+    "category": "Front-end",
+    "repoUrl": "https://github.com/jpsc17/Cart-Page",
+    "liveUrl": "https://jpsc17.github.io/Cart-Page/",
+    "allowIframe": true,
+    "featured": false,
+    "isPrivate": false
+  }
+]

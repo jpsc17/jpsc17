@@ -1,0 +1,324 @@
+import { useEffect, useState } from 'react';
+import {
+  ExternalLink,
+  Github,
+  Loader2,
+  Monitor,
+  RotateCw,
+  ShieldAlert,
+  Smartphone,
+  Tablet,
+  X,
+} from 'lucide-react';
+import type { Project } from '../types/project';
+
+interface LivePreviewModalProps {
+  project: Project | null;
+  onClose: () => void;
+}
+
+type ViewportMode = 'desktop' | 'tablet' | 'mobile';
+
+const VIEWPORT_OPTIONS: Array<{
+  id: ViewportMode;
+  label: string;
+  sizeLabel: string;
+  widthClass: string;
+  icon: typeof Monitor;
+}> = [
+  {
+    id: 'desktop',
+    label: 'Desktop',
+    sizeLabel: '100%',
+    widthClass: 'w-full',
+    icon: Monitor,
+  },
+  {
+    id: 'tablet',
+    label: 'Tablet',
+    sizeLabel: '768px',
+    widthClass: 'w-[768px] max-w-full rounded-xl border border-slate-700/80 shadow-2xl',
+    icon: Tablet,
+  },
+  {
+    id: 'mobile',
+    label: 'Mobile',
+    sizeLabel: '375px',
+    widthClass: 'w-[375px] max-w-full rounded-2xl border border-slate-700/80 shadow-2xl',
+    icon: Smartphone,
+  },
+];
+
+function getCleanHostname(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+}
+
+export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
+  const [viewport, setViewport] = useState<ViewportMode>('desktop');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSlowLoad, setIsSlowLoad] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    if (!project) return;
+
+    setViewport('desktop');
+    setIsLoading(project.allowIframe);
+    setIsSlowLoad(false);
+    setReloadKey(0);
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [project, onClose]);
+
+  useEffect(() => {
+    if (!project?.allowIframe || !isLoading) {
+      setIsSlowLoad(false);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setIsSlowLoad(true);
+    }, 6000);
+
+    return () => window.clearTimeout(timer);
+  }, [project, isLoading, reloadKey]);
+
+  if (!project) return null;
+
+  const activeViewport =
+    VIEWPORT_OPTIONS.find((option) => option.id === viewport) ?? VIEWPORT_OPTIONS[0];
+  const hostname = getCleanHostname(project.liveUrl);
+
+  const handleReload = () => {
+    setIsLoading(true);
+    setIsSlowLoad(false);
+    setReloadKey((prev) => prev + 1);
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="preview-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-2 backdrop-blur-sm sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        className="flex h-[94vh] w-full max-w-[96vw] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0B1120] shadow-2xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        {/* Top bar */}
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-[#111827] px-4 py-3">
+          <div className="min-w-0 flex-1 sm:flex-initial">
+            <div className="flex items-center gap-2.5">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400" />
+              <h2
+                id="preview-modal-title"
+                className="truncate text-sm font-semibold text-white sm:text-base"
+              >
+                {project.name}
+              </h2>
+            </div>
+            <p className="mt-0.5 truncate pl-5 font-mono text-xs text-slate-400">
+              {hostname}
+            </p>
+          </div>
+
+          {project.allowIframe && (
+            <div
+              role="group"
+              aria-label="Selecionar tamanho de tela"
+              className="hidden items-center gap-1 rounded-xl border border-slate-800 bg-[#0B1120] p-1 md:flex"
+            >
+              {VIEWPORT_OPTIONS.map((option) => {
+                const Icon = option.icon;
+                const isSelected = viewport === option.id;
+
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setViewport(option.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                        : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{option.label}</span>
+                    <span className="font-mono text-[10px] opacity-75">
+                      {option.sizeLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="flex items-center gap-2">
+            {project.allowIframe && (
+              <button
+                type="button"
+                onClick={handleReload}
+                title="Recarregar preview"
+                aria-label="Recarregar preview"
+                className="inline-flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900/80 p-2 text-slate-300 transition-colors hover:border-slate-700 hover:bg-slate-800 hover:text-white cursor-pointer"
+              >
+                <RotateCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+              </button>
+            )}
+
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/25"
+            >
+              <span>Abrir em nova aba</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Fechar preview"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/80 px-2.5 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:bg-slate-800 hover:text-white cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+              <span className="hidden rounded border border-slate-700 px-1 py-0.5 font-mono text-[10px] text-slate-400 sm:inline">
+                Esc
+              </span>
+            </button>
+          </div>
+        </header>
+
+        {/* Preview Stage */}
+        <div className="relative flex flex-1 items-stretch justify-center overflow-auto bg-[#070B14] p-0 sm:p-4">
+          {project.allowIframe ? (
+            <div
+              className={`relative h-full overflow-hidden bg-white transition-[width] duration-300 ease-out ${activeViewport.widthClass}`}
+            >
+              {isLoading && (
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#0B1120] p-6 text-center">
+                  <div className="w-full max-w-md space-y-4">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+                      <Loader2 className="h-6 w-6 animate-spin" />
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-slate-100">
+                        Carregando preview de {project.name}...
+                      </p>
+                      <p className="text-xs text-slate-400">
+                        {isSlowLoad
+                          ? 'O servidor pode estar iniciando (cold start). Se preferir, abra diretamente em uma nova aba.'
+                          : 'A aplicação está sendo inicializada sob demanda neste viewport.'}
+                      </p>
+                    </div>
+
+                    {/* Skeleton placeholder */}
+                    <div className="space-y-2.5 rounded-xl border border-slate-800/80 bg-[#111827] p-4">
+                      <div className="h-3 w-2/3 animate-pulse rounded bg-slate-800" />
+                      <div className="h-3 w-full animate-pulse rounded bg-slate-800/80" />
+                      <div className="h-3 w-4/5 animate-pulse rounded bg-slate-800/60" />
+                    </div>
+
+                    {isSlowLoad && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
+                      >
+                        <span>Abrir em nova aba</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <iframe
+                key={`${project.id}-${reloadKey}`}
+                src={project.liveUrl}
+                title={`Preview interativo de ${project.name}`}
+                onLoad={() => setIsLoading(false)}
+                className="h-full w-full border-0 bg-white"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+              />
+            </div>
+          ) : (
+            <div className="flex w-full items-center justify-center p-4">
+              <div className="w-full max-w-lg rounded-2xl border border-slate-800 bg-[#111827] p-6 text-center shadow-xl sm:p-8">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/25 bg-amber-500/10 text-amber-400">
+                  <ShieldAlert className="h-6 w-6" />
+                </div>
+
+                <h3 className="mt-4 text-lg font-semibold text-white">
+                  Preview incorporado bloqueado pelo servidor
+                </h3>
+
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  {project.iframeBlockedReason ||
+                    'Esta aplicação restringe incorporação em iframe por política de segurança.'}
+                </p>
+
+                <div className="mt-5 flex flex-wrap justify-center gap-1.5">
+                  {project.stack.slice(0, 6).map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-md border border-slate-700/60 bg-slate-800/80 px-2.5 py-1 text-xs text-slate-300"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
+                  >
+                    <span>Abrir em nova aba</span>
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+
+                  {!project.isPrivate && project.repoUrl && (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-800"
+                    >
+                      <Github className="h-4 w-4 text-slate-400" />
+                      <span>Ver código</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
