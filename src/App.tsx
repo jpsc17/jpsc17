@@ -7,6 +7,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { TechMarquee } from './components/TechMarquee';
 import { ProjectsSection } from './components/ProjectsSection';
+import { GithubMetricsSection } from './components/GithubMetricsSection';
 import { AboutStack } from './components/AboutStack';
 import { Footer } from './components/Footer';
 import { LivePreviewModal } from './components/LivePreviewModal';
@@ -36,6 +37,8 @@ export function App() {
             projects={projects}
             onPreviewProject={(project) => setActiveProject(project)}
           />
+
+          <GithubMetricsSection />
 
           <AboutStack />
         </main>

@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowDownRight, Github, Linkedin, Mail } from 'lucide-react';
+import { PROFILE } from '../data/profile';
+import { calculateAge } from '../utils/dateUtils';
 
 interface HeroProps {
   totalProjects: number;
@@ -9,6 +11,12 @@ interface HeroProps {
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
+  const age = calculateAge(
+    PROFILE.birthDate.year,
+    PROFILE.birthDate.month,
+    PROFILE.birthDate.day,
+  );
+
   return (
     <section id="topo" className="relative z-10 py-20 sm:py-28 lg:py-36">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -16,10 +24,12 @@ export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
-          className="mb-6 flex items-center gap-3 font-mono text-xs tracking-wider text-slate-400 uppercase"
+          className="mb-6 flex flex-wrap items-center gap-3 font-mono text-xs tracking-wider text-slate-400 uppercase"
         >
           <span className="inline-flex h-2 w-2 rounded-full bg-[#00E599] shadow-[0_0_12px_#00E599]" />
-          <span>João Paulo Gomes · Engenheiro de Software</span>
+          <span>
+            {PROFILE.name} · {age} anos · Estudante de ADS &amp; Estagiário TI (SEDUC-PA)
+          </span>
         </motion.div>
 
         <motion.h1
@@ -28,11 +38,11 @@ export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
           transition={{ duration: 0.75, delay: 0.08, ease: EASE_OUT_EXPO }}
           className="max-w-5xl font-display text-[2.45rem] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.5rem]"
         >
-          Construo sistemas Full-Stack e{' '}
+          Back-end sólido, dados estruturados e evolução contínua em{' '}
           <span className="animate-gradient-text bg-gradient-to-r from-[#00E599] via-[#22D3EE] to-[#00E599] bg-clip-text text-transparent">
-            inteligência de dados
-          </span>{' '}
-          em produção.
+            Full-Stack
+          </span>
+          .
         </motion.h1>
 
         <motion.p
@@ -41,8 +51,9 @@ export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
           transition={{ duration: 0.7, delay: 0.18, ease: EASE_OUT_EXPO }}
           className="mt-7 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg"
         >
-          Do design da interface às APIs em Python, Rust e TypeScript — projeto plataformas
-          GovTech, aplicações comerciais em tempo real e painéis analíticos interativos. Teste{' '}
+          Estudante de Análise e Desenvolvimento de Sistemas (UNAMA) e estagiário de TI na
+          SEDUC-PA atuando com extração, organização e automação de dados. Foco em Node.js,
+          Express.js, SQLite, SQL e redes — explore{' '}
           <strong className="font-semibold text-white">{liveProjectsCount} aplicações</strong>{' '}
           ao vivo diretamente nesta página entre os{' '}
           <strong className="font-semibold text-white">{totalProjects} projetos</strong> da
@@ -64,15 +75,15 @@ export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
           </a>
 
           <a
-            href="#sobre"
+            href="#github"
             className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-[#0D1425]/90 px-5 py-3.5 text-sm font-semibold text-slate-100 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-500 hover:bg-[#131D35]"
           >
-            <span>Arquitetura &amp; Stack</span>
+            <span>Métricas do GitHub</span>
           </a>
 
           <div className="flex items-center gap-2 sm:ml-2">
             <a
-              href="https://github.com/jpsc17"
+              href={PROFILE.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Perfil no GitHub"
@@ -82,7 +93,7 @@ export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
               <span className="hidden sm:inline">GitHub</span>
             </a>
             <a
-              href="https://www.linkedin.com/in/jo%C3%A3o-paulo-gomes-03036a308/"
+              href={PROFILE.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Perfil no LinkedIn"
@@ -92,12 +103,12 @@ export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
               <span className="hidden sm:inline">LinkedIn</span>
             </a>
             <a
-              href="mailto:Jppsc2005@gmail.com"
+              href={`mailto:${PROFILE.email}`}
               aria-label="Enviar e-mail"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-800/90 bg-[#0D1425]/70 px-3.5 py-3.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:text-[#00E599]"
             >
               <Mail className="h-4 w-4" />
-              <span className="hidden sm:inline">Contato</span>
+              <span className="hidden sm:inline">E-mail</span>
             </a>
           </div>
         </motion.div>

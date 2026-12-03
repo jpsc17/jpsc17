@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { Check, Copy, Github, Linkedin } from 'lucide-react';
-
-const EMAIL = 'Jppsc2005@gmail.com';
+import { PROFILE } from '../data/profile';
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -24,17 +23,16 @@ export function Navbar() {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(EMAIL);
+      await navigator.clipboard.writeText(PROFILE.email);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      window.location.href = `mailto:${EMAIL}`;
+      window.location.href = `mailto:${PROFILE.email}`;
     }
   };
 
   return (
     <>
-      {/* Top hairline scroll progress bar */}
       <motion.div
         style={{ scaleX }}
         aria-hidden="true"
@@ -43,7 +41,7 @@ export function Navbar() {
 
       <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6 sm:pt-4">
         <div
-          className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl border px-4 py-2.5 transition-all duration-300 sm:px-5 ${
+          className={`mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 transition-all duration-300 sm:px-5 ${
             scrolled
               ? 'border-slate-700/70 bg-[#0B1221]/85 shadow-xl shadow-black/40 backdrop-blur-xl'
               : 'border-slate-800/60 bg-[#0B1221]/50 backdrop-blur-md'
@@ -64,15 +62,27 @@ export function Navbar() {
           <nav aria-label="Navegação principal" className="flex items-center gap-1 sm:gap-2">
             <a
               href="#projetos"
-              className="rounded-xl px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:text-sm"
+              className="rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
             >
               Projetos
             </a>
             <a
-              href="#sobre"
-              className="rounded-xl px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:text-sm"
+              href="#github"
+              className="rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
             >
-              Sobre &amp; Stack
+              Métricas
+            </a>
+            <a
+              href="#sobre"
+              className="rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
+            >
+              Sobre
+            </a>
+            <a
+              href="#certificados"
+              className="hidden rounded-xl px-3 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white md:inline-block"
+            >
+              Certificados
             </a>
           </nav>
 
@@ -80,7 +90,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={handleCopyEmail}
-              title={`Copiar ${EMAIL}`}
+              title={`Copiar ${PROFILE.email}`}
               className="hidden items-center gap-1.5 rounded-xl border border-slate-700/70 bg-slate-900/70 px-3 py-1.5 font-mono text-xs font-medium text-slate-200 transition-all hover:border-[#00E599]/45 hover:text-[#00E599] cursor-pointer md:inline-flex"
             >
               {copied ? (
@@ -97,7 +107,7 @@ export function Navbar() {
             </button>
 
             <a
-              href="https://github.com/jpsc17"
+              href={PROFILE.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
@@ -106,7 +116,7 @@ export function Navbar() {
               <Github className="h-4 w-4" />
             </a>
             <a
-              href="https://www.linkedin.com/in/jo%C3%A3o-paulo-gomes-03036a308/"
+              href={PROFILE.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"

@@ -2,10 +2,10 @@ import { useRef, type MouseEvent } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowUpRight,
+  Award,
   Github,
   Lock,
   MonitorPlay,
-  Sparkles,
 } from 'lucide-react';
 import type { Project, ProjectCategory } from '../types/project';
 
@@ -184,7 +184,7 @@ export function ProjectCard({
           <div className="flex items-center gap-2">
             {project.featured && (
               <span className="inline-flex items-center gap-1 rounded-md border border-slate-700/70 bg-slate-900/80 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-300">
-                <Sparkles className="h-2.5 w-2.5 text-amber-400" />
+                <Award className="h-3 w-3 text-[#00E599]" />
                 Destaque
               </span>
             )}
