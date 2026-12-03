@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { FolderSearch, Search, X } from 'lucide-react';
 import type { Project, ProjectCategory } from '../types/project';
 import { ProjectCard } from './ProjectCard';
@@ -11,6 +12,7 @@ interface ProjectsSectionProps {
 type FilterOption = 'Todos' | ProjectCategory;
 
 const CATEGORIES: FilterOption[] = ['Todos', 'Full-Stack', 'Front-end', 'Dados & BI'];
+const WIDE_IDS_ON_DEFAULT_VIEW = new Set(['synapse-ai', 'porsche-sales-dashboard']);
 
 export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<FilterOption>('Todos');
@@ -55,30 +57,35 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
     });
   }, [projects, selectedCategory, searchQuery]);
 
+  const isDefaultGrid = selectedCategory === 'Todos' && searchQuery.trim() === '';
+
   const handleResetFilters = () => {
     setSelectedCategory('Todos');
     setSearchQuery('');
   };
 
   return (
-    <section id="projetos" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+    <section
+      id="projetos"
+      className="relative z-10 mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28"
+    >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">
+          <span className="font-mono text-xs font-semibold tracking-widest text-[#00E599] uppercase">
             Vitrine Interativa
           </span>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Projetos em Produção
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-            Clique em <strong className="font-medium text-slate-200">Preview ao vivo</strong> para
-            testar as aplicações diretamente na página em Desktop, Tablet e Mobile.
+            Abra o modo <strong className="font-semibold text-slate-200">Preview ao vivo</strong>{' '}
+            para inspecionar cada interface em Desktop, Tablet e Mobile sem sair da página.
           </p>
         </div>
 
-        <p className="text-xs font-medium text-slate-400">
-          Exibindo <span className="text-slate-100">{filteredProjects.length}</span> de{' '}
-          <span className="text-slate-100">{projects.length}</span> projetos
+        <p className="font-mono text-xs text-slate-400">
+          Exibindo <span className="font-semibold text-white">{filteredProjects.length}</span> de{' '}
+          <span className="font-semibold text-white">{projects.length}</span>
         </p>
       </div>
 
@@ -86,7 +93,7 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
         <div
           role="tablist"
           aria-label="Filtrar projetos por categoria"
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-800/90 bg-[#0B1221]/80 p-1.5"
         >
           {CATEGORIES.map((category) => {
             const isActive = selectedCategory === category;
@@ -97,18 +104,23 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setSelectedCategory(category)}
-                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer sm:text-sm ${
-                  isActive
-                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                    : 'border-slate-800 bg-[#111827] text-slate-300 hover:border-slate-700 hover:text-white'
+                className={`relative inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer sm:text-sm ${
+                  isActive ? 'text-[#04120C]' : 'text-slate-300 hover:text-white'
                 }`}
               >
-                <span>{category}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="active-category-pill"
+                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-[#00E599]"
+                  />
+                )}
+                <span className="relative z-10">{category}</span>
                 <span
-                  className={`rounded-md px-1.5 py-0.5 text-[11px] ${
+                  className={`relative z-10 rounded-md px-1.5 py-0.5 font-mono text-[11px] ${
                     isActive
-                      ? 'bg-emerald-500/20 text-emerald-200'
-                      : 'bg-slate-800 text-slate-400'
+                      ? 'bg-[#04120C]/15 text-[#04120C]'
+                      : 'bg-slate-800/90 text-slate-400'
                   }`}
                 >
                   {categoryCounts[category]}
@@ -127,9 +139,9 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
             type="search"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Buscar por nome ou tecnologia..."
-            aria-label="Buscar projetos por nome ou tecnologia"
-            className="w-full rounded-xl border border-slate-800 bg-[#111827] py-2.5 pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            placeholder="Filtrar por nome ou tecnologia..."
+            aria-label="Filtrar projetos por nome ou tecnologia"
+            className="w-full rounded-xl border border-slate-800 bg-[#0D1425] py-2.5 pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-[#00E599]/50 focus:outline-none focus:ring-2 focus:ring-[#00E599]/20"
           />
           {searchQuery && (
             <button
@@ -145,21 +157,28 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
       </div>
 
       {filteredProjects.length > 0 ? (
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              onPreview={onPreviewProject}
-            />
-          ))}
-        </div>
+        <motion.div
+          layout
+          className="mt-8 grid grid-flow-dense grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project, index) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                onPreview={onPreviewProject}
+                isWide={isDefaultGrid && WIDE_IDS_ON_DEFAULT_VIEW.has(project.id)}
+                index={index}
+              />
+            ))}
+          </AnimatePresence>
+        </motion.div>
       ) : (
-        <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-[#111827]/60 px-6 py-16 text-center">
+        <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-[#0D1425]/60 px-6 py-16 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-slate-400">
             <FolderSearch className="h-6 w-6" />
           </div>
-          <h3 className="mt-4 text-base font-semibold text-slate-200">
+          <h3 className="mt-4 font-display text-base font-semibold text-slate-200">
             Nenhum projeto encontrado
           </h3>
           <p className="mt-1.5 max-w-md text-sm text-slate-400">
@@ -169,7 +188,7 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
           <button
             type="button"
             onClick={handleResetFilters}
-            className="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/25 cursor-pointer"
+            className="mt-5 rounded-xl border border-[#00E599]/35 bg-[#00E599]/15 px-4 py-2 text-xs font-bold text-[#00E599] transition-colors hover:bg-[#00E599]/25 cursor-pointer"
           >
             Limpar filtros
           </button>

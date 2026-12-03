@@ -1,104 +1,106 @@
-import { ArrowDownRight, Github, Linkedin, Mail, Sparkles } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowDownRight, Github, Linkedin, Mail } from 'lucide-react';
 
 interface HeroProps {
   totalProjects: number;
   liveProjectsCount: number;
-  categoriesCount: number;
 }
 
-export function Hero({ totalProjects, liveProjectsCount, categoriesCount }: HeroProps) {
+const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
   return (
-    <section
-      id="topo"
-      className="relative overflow-hidden border-b border-slate-800/80 bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.12),_transparent_58%)]"
-    >
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:py-28">
-        <div className="max-w-3xl">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Disponível para novos projetos e oportunidades</span>
-          </div>
+    <section id="topo" className="relative z-10 py-20 sm:py-28 lg:py-36">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+          className="mb-6 flex items-center gap-3 font-mono text-xs tracking-wider text-slate-400 uppercase"
+        >
+          <span className="inline-flex h-2 w-2 rounded-full bg-[#00E599] shadow-[0_0_12px_#00E599]" />
+          <span>João Paulo Gomes · Engenheiro de Software</span>
+        </motion.div>
 
-          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            João Paulo Gomes
-          </h1>
+        <motion.h1
+          initial={{ opacity: 0, y: 26 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.08, ease: EASE_OUT_EXPO }}
+          className="max-w-5xl font-display text-[2.45rem] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.5rem]"
+        >
+          Construo sistemas Full-Stack e{' '}
+          <span className="animate-gradient-text bg-gradient-to-r from-[#00E599] via-[#22D3EE] to-[#00E599] bg-clip-text text-transparent">
+            inteligência de dados
+          </span>{' '}
+          em produção.
+        </motion.h1>
 
-          <p className="mt-4 flex flex-wrap items-center gap-2 text-lg font-medium text-emerald-400 sm:text-xl">
-            <Sparkles className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>Engenheiro de Software · Full-Stack &amp; Inteligência de Dados</span>
-          </p>
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.18, ease: EASE_OUT_EXPO }}
+          className="mt-7 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg"
+        >
+          Do design da interface às APIs em Python, Rust e TypeScript — projeto plataformas
+          GovTech, aplicações comerciais em tempo real e painéis analíticos interativos. Teste{' '}
+          <strong className="font-semibold text-white">{liveProjectsCount} aplicações</strong>{' '}
+          ao vivo diretamente nesta página entre os{' '}
+          <strong className="font-semibold text-white">{totalProjects} projetos</strong> da
+          vitrine.
+        </motion.p>
 
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Projeto sistemas web escaláveis, plataformas GovTech e painéis de Business
-            Intelligence que transformam dados complexos em decisões claras. Explore abaixo
-            meus projetos em produção e teste cada interface ao vivo em diferentes viewports.
-          </p>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.28, ease: EASE_OUT_EXPO }}
+          className="mt-10 flex flex-wrap items-center gap-3.5"
+        >
+          <a
+            href="#projetos"
+            className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-xl bg-[#00E599] px-6 py-3.5 text-sm font-bold text-[#04120C] shadow-[0_0_32px_rgba(0,229,153,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#19F0A6] hover:shadow-[0_0_40px_rgba(0,229,153,0.38)] focus:outline-none focus:ring-2 focus:ring-[#00E599] focus:ring-offset-2 focus:ring-offset-[#060A14]"
+          >
+            <span>Explorar vitrine ao vivo</span>
+            <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+          </a>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              href="#projetos"
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/15 transition-all hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-[#0B1120]"
-            >
-              <span>Explorar projetos</span>
-              <ArrowDownRight className="h-4 w-4" />
-            </a>
+          <a
+            href="#sobre"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-[#0D1425]/90 px-5 py-3.5 text-sm font-semibold text-slate-100 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-500 hover:bg-[#131D35]"
+          >
+            <span>Arquitetura &amp; Stack</span>
+          </a>
 
+          <div className="flex items-center gap-2 sm:ml-2">
             <a
               href="https://github.com/jpsc17"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#111827] px-4 py-3 text-sm font-medium text-slate-200 transition-colors hover:border-slate-700 hover:bg-slate-800/80"
+              aria-label="Perfil no GitHub"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-800/90 bg-[#0D1425]/70 px-3.5 py-3.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:text-white"
             >
-              <Github className="h-4 w-4 text-slate-400" />
-              <span>GitHub</span>
+              <Github className="h-4 w-4" />
+              <span className="hidden sm:inline">GitHub</span>
             </a>
-
             <a
               href="https://www.linkedin.com/in/jo%C3%A3o-paulo-gomes-03036a308/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#111827] px-4 py-3 text-sm font-medium text-slate-200 transition-colors hover:border-slate-700 hover:bg-slate-800/80"
+              aria-label="Perfil no LinkedIn"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-800/90 bg-[#0D1425]/70 px-3.5 py-3.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:text-sky-400"
             >
-              <Linkedin className="h-4 w-4 text-sky-400" />
-              <span>LinkedIn</span>
+              <Linkedin className="h-4 w-4" />
+              <span className="hidden sm:inline">LinkedIn</span>
             </a>
-
             <a
               href="mailto:Jppsc2005@gmail.com"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#111827] px-4 py-3 text-sm font-medium text-slate-200 transition-colors hover:border-slate-700 hover:bg-slate-800/80"
+              aria-label="Enviar e-mail"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-800/90 bg-[#0D1425]/70 px-3.5 py-3.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:text-[#00E599]"
             >
-              <Mail className="h-4 w-4 text-emerald-400" />
-              <span>E-mail</span>
+              <Mail className="h-4 w-4" />
+              <span className="hidden sm:inline">Contato</span>
             </a>
           </div>
-        </div>
-
-        <dl className="mt-12 grid grid-cols-3 gap-4 border-t border-slate-800/80 pt-8 sm:max-w-xl sm:gap-8">
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Projetos
-            </dt>
-            <dd className="mt-1 text-2xl font-bold text-white sm:text-3xl">
-              {totalProjects}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Previews ao vivo
-            </dt>
-            <dd className="mt-1 text-2xl font-bold text-emerald-400 sm:text-3xl">
-              {liveProjectsCount}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Especialidades
-            </dt>
-            <dd className="mt-1 text-2xl font-bold text-white sm:text-3xl">
-              {categoriesCount}
-            </dd>
-          </div>
-        </dl>
+        </motion.div>
       </div>
     </section>
   );

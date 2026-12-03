@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import projectsData from './data/projects.json';
 import type { Project } from './types/project';
+import { AmbientBackground } from './components/AmbientBackground';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { TechMarquee } from './components/TechMarquee';
 import { ProjectsSection } from './components/ProjectsSection';
 import { AboutStack } from './components/AboutStack';
 import { Footer } from './components/Footer';
@@ -14,34 +17,37 @@ export function App() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
 
   const liveProjectsCount = projects.filter((project) => Boolean(project.liveUrl)).length;
-  const categoriesCount = new Set(projects.map((project) => project.category)).size;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B1120] text-slate-50">
-      <Navbar />
+    <MotionConfig reducedMotion="user">
+      <div className="relative flex min-h-screen flex-col bg-[#060A14] text-slate-50">
+        <AmbientBackground />
+        <Navbar />
 
-      <main className="flex-1">
-        <Hero
-          totalProjects={projects.length}
-          liveProjectsCount={liveProjectsCount}
-          categoriesCount={categoriesCount}
+        <main className="w-full max-w-full flex-1 overflow-x-hidden">
+          <Hero
+            totalProjects={projects.length}
+            liveProjectsCount={liveProjectsCount}
+          />
+
+          <TechMarquee />
+
+          <ProjectsSection
+            projects={projects}
+            onPreviewProject={(project) => setActiveProject(project)}
+          />
+
+          <AboutStack />
+        </main>
+
+        <Footer />
+
+        <LivePreviewModal
+          project={activeProject}
+          onClose={() => setActiveProject(null)}
         />
-
-        <ProjectsSection
-          projects={projects}
-          onPreviewProject={(project) => setActiveProject(project)}
-        />
-
-        <AboutStack />
-      </main>
-
-      <Footer />
-
-      <LivePreviewModal
-        project={activeProject}
-        onClose={() => setActiveProject(null)}
-      />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
 
