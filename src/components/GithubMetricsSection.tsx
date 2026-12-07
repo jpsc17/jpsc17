@@ -4,9 +4,13 @@ import {
   Activity,
   ArrowUpRight,
   BarChart3,
+  Database,
   Flame,
   FolderGit2,
   GitCommitHorizontal,
+  Layout,
+  Network,
+  Server,
 } from 'lucide-react';
 import rawStats from '../data/githubStats.json';
 import { PROFILE } from '../data/profile';
@@ -59,6 +63,71 @@ interface GithubStatsData {
 }
 
 const stats = rawStats as GithubStatsData;
+
+const SKILL_AREAS = [
+  {
+    title: 'Back-end & APIs',
+    description: 'Construção de APIs REST, regras de negócio, autenticação e persistência.',
+    icon: Server,
+    items: [
+      'Node.js',
+      'Express.js',
+      'SQLite',
+      'Python',
+      'FastAPI',
+      'Flask',
+      'Rust (Axum)',
+      'NestJS',
+      'JWT & NextAuth',
+    ],
+  },
+  {
+    title: 'Dados, SQL & Automação',
+    description: 'Extração, limpeza, auditoria de bases e painéis orientados a decisão.',
+    icon: Database,
+    items: [
+      'SQL',
+      'PostgreSQL',
+      'PLpgSQL',
+      'Pandas',
+      'Drizzle ORM',
+      'SQLAlchemy',
+      'Chart.js',
+      'Power BI',
+      'n8n',
+      'Automação ETL',
+    ],
+  },
+  {
+    title: 'Front-end & UI',
+    description: 'Interfaces responsivas, acessíveis e componentizadas.',
+    icon: Layout,
+    items: [
+      'React',
+      'TypeScript',
+      'Next.js',
+      'TanStack Start',
+      'Tailwind CSS',
+      'Vite',
+      'Radix UI',
+      'HTML5 & CSS3',
+    ],
+  },
+  {
+    title: 'Redes, Infra & Entrega',
+    description: 'Fundamentos de redes, segurança operacional e deploy em nuvem.',
+    icon: Network,
+    items: [
+      'Redes de Computadores',
+      'Endereçamento IP',
+      'Segurança de Redes',
+      'Docker',
+      'Git & GitHub',
+      'Vercel',
+      'GitHub Pages',
+    ],
+  },
+];
 
 const HEATMAP_COLORS: Record<number, string> = {
   0: 'bg-slate-900/90 border-slate-800/80',
@@ -125,36 +194,93 @@ export function GithubMetricsSection() {
 
   return (
     <section
-      id="github"
-      className="relative z-10 border-t border-slate-800/80 bg-[#070B16]/80 py-20 sm:py-28"
+      id="metricas"
+      className="relative z-10 scroll-mt-24 border-t border-slate-800/80 bg-[#070B16]/80 py-20 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
+        {/* Stack & Competências */}
+        <div>
+          <div className="max-w-2xl">
             <span className="font-mono text-xs font-semibold tracking-widest text-[#00E599] uppercase">
-              Telemetria de Código
+              Stack &amp; Competências
             </span>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Atividade &amp; Métricas do GitHub
+              Habilidades Técnicas
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-              Consolidado real da conta{' '}
-              <span className="font-mono text-slate-200">@{stats.username}</span>{' '}
-              considerando repositórios públicos e privados de 2024 a 2026.
+            <p className="mt-2 text-sm leading-relaxed text-slate-400 sm:text-base">
+              Competências declaradas conectadas diretamente à entrega real e à telemetria de
+              código no GitHub.
             </p>
           </div>
 
-          <a
-            href={PROFILE.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-700/80 bg-[#0D1425] px-4 py-2.5 font-mono text-xs font-semibold text-slate-200 transition-colors hover:border-[#00E599]/45 hover:text-[#00E599] sm:self-auto"
-          >
-            <Activity className="h-4 w-4 text-[#00E599]" />
-            <span>Ver perfil @{stats.username}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {SKILL_AREAS.map((area, index) => {
+              const Icon = area.icon;
+              return (
+                <motion.div
+                  key={area.title}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.45, delay: index * 0.06 }}
+                  className="group rounded-2xl border border-slate-800/90 bg-[#0D1425]/85 p-5 transition-colors duration-200 hover:border-[#00E599]/35"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#00E599]/25 bg-[#00E599]/10 text-[#00E599] transition-transform duration-300 group-hover:scale-105">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <h3 className="font-display text-sm font-bold text-white">{area.title}</h3>
+                  </div>
+
+                  <p className="mt-2.5 text-xs leading-relaxed text-slate-400">
+                    {area.description}
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {area.items.map((item) => (
+                      <span
+                        key={item}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/60 bg-slate-900/80 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300"
+                      >
+                        <TechIcon name={item} className="h-3.5 w-3.5 shrink-0" />
+                        <span>{item}</span>
+                      </span>
+                    ))}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
+
+        {/* Telemetria de Código (GitHub) */}
+        <div id="github" className="mt-16 scroll-mt-24 border-t border-slate-800/70 pt-14">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <span className="font-mono text-xs font-semibold tracking-widest text-[#00E599] uppercase">
+                Telemetria de Código
+              </span>
+              <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                Atividade &amp; Métricas do GitHub
+              </h3>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
+                Consolidado real da conta{' '}
+                <span className="font-mono text-slate-200">@{stats.username}</span>{' '}
+                considerando repositórios públicos e privados de 2024 a 2026.
+              </p>
+            </div>
+
+            <a
+              href={PROFILE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-700/80 bg-[#0D1425] px-4 py-2.5 font-mono text-xs font-semibold text-slate-200 transition-colors hover:border-[#00E599]/45 hover:text-[#00E599] sm:self-auto"
+            >
+              <Activity className="h-4 w-4 text-[#00E599]" />
+              <span>Ver perfil @{stats.username}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
 
         {/* 4 KPI Cards */}
         <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -398,6 +524,7 @@ export function GithubMetricsSection() {
               </div>
             </div>
           </motion.div>
+        </div>
         </div>
       </div>
     </section>

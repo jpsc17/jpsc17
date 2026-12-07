@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
+  ShieldCheck,
   X,
   ZoomIn,
 } from 'lucide-react';
@@ -21,7 +22,7 @@ interface RawCertificate {
 }
 
 type CertificateCategory =
-  | 'Redes & Segurança'
+  | 'Redes e Segurança'
   | 'Dados, IA e Excel'
   | 'Node.js e Mobile'
   | 'Python, Java e Fundamentos';
@@ -38,7 +39,7 @@ interface CategorizedCertificate extends RawCertificate {
 
 const CATEGORIES: CategoryFilter[] = [
   'Todos',
-  'Redes & Segurança',
+  'Redes e Segurança',
   'Dados, IA e Excel',
   'Node.js e Mobile',
   'Python, Java e Fundamentos',
@@ -46,7 +47,8 @@ const CATEGORIES: CategoryFilter[] = [
 
 const INITIAL_VISIBLE_COUNT = 6;
 
-const NETWORK_SECURITY_PATTERN = /\bcisco\b|\bnetwork\b|troubleshooting|\bsecurity\b/i;
+const NETWORK_SECURITY_PATTERN =
+  /\b(cisco|network|security|redes|segurança|troubleshooting)\b/i;
 const NODE_MOBILE_PATTERN =
   /\bnode(?:\.js)?\b|\bnpm\b|mobile|meutudo|commonjs|ecmascript|mario kart|shopee/i;
 const DATA_AI_EXCEL_PATTERN =
@@ -54,7 +56,7 @@ const DATA_AI_EXCEL_PATTERN =
 
 function categorizeCertificate(titulo: string): CertificateCategory {
   if (NETWORK_SECURITY_PATTERN.test(titulo)) {
-    return 'Redes & Segurança';
+    return 'Redes e Segurança';
   }
   if (NODE_MOBILE_PATTERN.test(titulo)) {
     return 'Node.js e Mobile';
@@ -91,11 +93,11 @@ const CERTIFICATES: CategorizedCertificate[] = (certificadosData as RawCertifica
   },
 );
 
-function CiscoBadgeCover({
-  titulo,
+function CertificateFallbackCover({
+  cert,
   enlarged = false,
 }: {
-  titulo: string;
+  cert: CategorizedCertificate;
   enlarged?: boolean;
 }) {
   return (
@@ -108,18 +110,28 @@ function CiscoBadgeCover({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(27,160,215,0.22),transparent_70%)]"
       />
-      <img
-        src={ciscoLogo}
-        alt={`Logo Cisco — ${titulo}`}
-        loading="lazy"
-        decoding="async"
-        className={`relative z-10 object-contain transition-transform duration-500 ease-out ${
-          enlarged ? 'h-24 w-24 sm:h-28 sm:w-28' : 'h-20 w-20 group-hover:scale-105'
+      <div className="relative z-10 flex items-center gap-3">
+        <img
+          src={cert.issuerLogo}
+          alt={cert.issuer}
+          loading="lazy"
+          decoding="async"
+          className={`rounded-xl object-contain transition-transform duration-500 ease-out ${
+            enlarged ? 'h-20 w-20 sm:h-24 sm:w-24' : 'h-16 w-16 group-hover:scale-105'
+          }`}
+        />
+      </div>
+      <div className="relative z-10 mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-wider text-sky-300/90 uppercase">
+        <ShieldCheck className="h-3.5 w-3.5 text-[#00E599]" />
+        <span>{cert.issuer} · Credencial Verificada</span>
+      </div>
+      <p
+        className={`relative z-10 mt-1.5 max-w-md font-display font-semibold text-slate-200 line-clamp-2 ${
+          enlarged ? 'text-sm sm:text-base' : 'text-xs'
         }`}
-      />
-      <span className="relative z-10 mt-3 font-mono text-[11px] font-medium tracking-wider text-sky-300/90 uppercase">
-        Credencial Verificada · Credly
-      </span>
+      >
+        {cert.titulo}
+      </p>
     </div>
   );
 }
@@ -132,7 +144,7 @@ export function CertificatesSection() {
   const categoryCounts = useMemo(() => {
     const counts: Record<CategoryFilter, number> = {
       Todos: CERTIFICATES.length,
-      'Redes & Segurança': 0,
+      'Redes e Segurança': 0,
       'Dados, IA e Excel': 0,
       'Node.js e Mobile': 0,
       'Python, Java e Fundamentos': 0,
@@ -185,7 +197,7 @@ export function CertificatesSection() {
   return (
     <section
       id="certificados"
-      className="relative z-10 border-t border-slate-800/80 bg-[#060A14] py-20 sm:py-28"
+      className="relative z-10 scroll-mt-24 border-t border-slate-800/80 bg-[#060A14] py-20 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -265,6 +277,7 @@ export function CertificatesSection() {
 
         {/* Minimalist Responsive Grid */}
         <motion.div
+          id="certificates-grid"
           layout
           className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
         >
@@ -295,7 +308,7 @@ export function CertificatesSection() {
                       className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <CiscoBadgeCover titulo={cert.titulo} />
+                    <CertificateFallbackCover cert={cert} />
                   )}
                 </div>
 
@@ -333,6 +346,8 @@ export function CertificatesSection() {
           <div className="mt-10 flex justify-center">
             <button
               type="button"
+              aria-expanded={isExpanded}
+              aria-controls="certificates-grid"
               onClick={() => setIsExpanded((prev) => !prev)}
               className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-[#0D1425] px-5 py-3 text-sm font-semibold text-slate-100 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00E599]/45 hover:bg-[#131D35] hover:text-[#00E599] cursor-pointer"
             >
@@ -392,7 +407,7 @@ export function CertificatesSection() {
                   className="aspect-[16/10] w-full rounded-xl border border-slate-800/90 bg-[#080E1C] object-cover"
                 />
               ) : (
-                <CiscoBadgeCover titulo={selectedCert.titulo} enlarged />
+                <CertificateFallbackCover cert={selectedCert} enlarged />
               )}
 
               <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

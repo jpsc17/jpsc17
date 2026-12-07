@@ -11,6 +11,7 @@ export interface Project {
   liveUrl: string;
   allowIframe: boolean;
   featured: boolean;
+  thumbnail?: string;
   isPrivate?: boolean;
   iframeBlockedReason?: string;
 }

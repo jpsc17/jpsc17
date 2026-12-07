@@ -1,4 +1,4 @@
-import { useRef, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -14,56 +14,49 @@ import { TechIcon } from './TechIcon';
 interface ProjectCardProps {
   project: Project;
   onPreview: (project: Project) => void;
-  isWide?: boolean;
   index: number;
 }
 
 const MAX_VISIBLE_STACK = 6;
+const DESKTOP_VIEWPORT_WIDTH = 1280;
+const DESKTOP_VIEWPORT_HEIGHT = 800;
 
-function CategoryBlueprint({
-  category,
-  isWide,
-}: {
-  category: ProjectCategory;
-  isWide?: boolean;
-}) {
+function CategoryBlueprint({ category }: { category: ProjectCategory }) {
   if (category === 'Full-Stack') {
     return (
       <div
         aria-hidden="true"
-        className={`relative overflow-hidden rounded-xl border border-slate-800/80 bg-[#080E1C] ${
-          isWide ? 'h-24' : 'h-20'
-        }`}
+        className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#080E1C]"
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(0,229,153,0.14),transparent_60%)]" />
         <svg
-          className="h-full w-full opacity-75 transition-transform duration-700 ease-out group-hover:scale-105"
-          viewBox="0 0 360 96"
+          className="h-full w-full opacity-80 transition-transform duration-700 ease-out group-hover:scale-105"
+          viewBox="0 0 360 225"
           fill="none"
           preserveAspectRatio="xMidYMid slice"
         >
           <path
-            d="M36 48H132M228 48H324M132 48L180 24L228 48L180 72L132 48Z"
+            d="M36 112H132M228 112H324M132 112L180 68L228 112L180 156L132 112Z"
             stroke="rgba(0,229,153,0.38)"
-            strokeWidth="1.2"
+            strokeWidth="1.4"
           />
-          <circle cx="36" cy="48" r="5" fill="#00E599" fillOpacity="0.65" />
-          <circle cx="132" cy="48" r="4" fill="#22D3EE" fillOpacity="0.7" />
-          <circle cx="180" cy="24" r="4" fill="#00E599" fillOpacity="0.8" />
-          <circle cx="180" cy="72" r="4" fill="#00E599" fillOpacity="0.5" />
-          <circle cx="228" cy="48" r="4" fill="#22D3EE" fillOpacity="0.7" />
-          <circle cx="324" cy="48" r="5" fill="#00E599" fillOpacity="0.65" />
+          <circle cx="36" cy="112" r="6" fill="#00E599" fillOpacity="0.65" />
+          <circle cx="132" cy="112" r="5" fill="#22D3EE" fillOpacity="0.7" />
+          <circle cx="180" cy="68" r="5" fill="#00E599" fillOpacity="0.8" />
+          <circle cx="180" cy="156" r="5" fill="#00E599" fillOpacity="0.5" />
+          <circle cx="228" cy="112" r="5" fill="#22D3EE" fillOpacity="0.7" />
+          <circle cx="324" cy="112" r="6" fill="#00E599" fillOpacity="0.65" />
           <rect
-            x="166"
-            y="38"
-            width="28"
-            height="20"
-            rx="5"
+            x="162"
+            y="99"
+            width="36"
+            height="26"
+            rx="6"
             fill="#0D1425"
-            stroke="rgba(34,211,238,0.45)"
+            stroke="rgba(34,211,238,0.5)"
           />
         </svg>
-        <span className="absolute bottom-2 right-3 font-mono text-[10px] tracking-widest text-emerald-400/70 uppercase">
+        <span className="absolute bottom-3 right-3 z-20 font-mono text-[10px] tracking-widest text-emerald-400/80 uppercase">
           Client · API · DB
         </span>
       </div>
@@ -75,12 +68,10 @@ function CategoryBlueprint({
     return (
       <div
         aria-hidden="true"
-        className={`relative flex items-end overflow-hidden rounded-xl border border-slate-800/80 bg-[#080E1C] px-4 pt-4 ${
-          isWide ? 'h-24' : 'h-20'
-        }`}
+        className="relative flex h-full w-full items-end overflow-hidden bg-[#080E1C] px-5 pt-8"
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(34,211,238,0.14),transparent_60%)]" />
-        <div className="relative flex h-full w-full items-end gap-2 transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+        <div className="relative flex h-full w-full items-end gap-2.5 transition-transform duration-700 ease-out group-hover:scale-[1.03]">
           {bars.map((height, i) => (
             <div
               key={i}
@@ -92,7 +83,7 @@ function CategoryBlueprint({
             />
           ))}
         </div>
-        <span className="absolute right-3 top-2 font-mono text-[10px] tracking-widest text-cyan-300/75 uppercase">
+        <span className="absolute right-3 top-3 z-20 font-mono text-[10px] tracking-widest text-cyan-300/80 uppercase">
           KPI · ETL · BI
         </span>
       </div>
@@ -102,41 +93,159 @@ function CategoryBlueprint({
   return (
     <div
       aria-hidden="true"
-      className={`relative overflow-hidden rounded-xl border border-slate-800/80 bg-[#080E1C] p-3 ${
-        isWide ? 'h-24' : 'h-20'
-      }`}
+      className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#080E1C] p-5"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(0,229,153,0.12),transparent_65%)]" />
-      <div className="relative flex h-full items-center justify-center gap-3 transition-transform duration-700 ease-out group-hover:scale-105">
-        <div className="h-full w-32 rounded-lg border border-slate-700/70 bg-[#0D1425] p-2">
-          <div className="flex gap-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-slate-600" />
-            <span className="h-1.5 w-1.5 rounded-full bg-slate-600" />
+      <div className="relative flex h-full w-full items-center justify-center gap-4 transition-transform duration-700 ease-out group-hover:scale-105">
+        <div className="h-28 w-44 rounded-lg border border-slate-700/70 bg-[#0D1425] p-3">
+          <div className="flex gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-slate-600" />
+            <span className="h-2 w-2 rounded-full bg-slate-600" />
           </div>
-          <div className="mt-2 h-2 w-20 rounded bg-[#00E599]/35" />
-          <div className="mt-1.5 h-1.5 w-14 rounded bg-slate-700" />
+          <div className="mt-4 h-2.5 w-28 rounded bg-[#00E599]/35" />
+          <div className="mt-2.5 h-2 w-20 rounded bg-slate-700" />
         </div>
-        <div className="h-12 w-10 rounded-md border border-[#00E599]/30 bg-[#0D1425] p-1.5">
-          <div className="h-1.5 w-5 rounded bg-cyan-400/50" />
-          <div className="mt-1.5 h-1 w-6 rounded bg-slate-700" />
-          <div className="mt-1 h-1 w-4 rounded bg-slate-700" />
+        <div className="h-20 w-14 rounded-md border border-[#00E599]/30 bg-[#0D1425] p-2">
+          <div className="h-2 w-8 rounded bg-cyan-400/50" />
+          <div className="mt-2.5 h-1.5 w-9 rounded bg-slate-700" />
+          <div className="mt-1.5 h-1.5 w-6 rounded bg-slate-700" />
         </div>
       </div>
-      <span className="absolute bottom-2 right-3 font-mono text-[10px] tracking-widest text-emerald-300/70 uppercase">
+      <span className="absolute bottom-3 right-3 z-20 font-mono text-[10px] tracking-widest text-emerald-300/80 uppercase">
         UI · Responsive
       </span>
     </div>
   );
 }
 
-export function ProjectCard({
+function ProjectCover({
   project,
   onPreview,
-  isWide = false,
-  index,
-}: ProjectCardProps) {
+}: {
+  project: Project;
+  onPreview: (project: Project) => void;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.28);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+
+  const hasThumbnail = Boolean(project.thumbnail);
+  const hasLiveIframe = !hasThumbnail && Boolean(project.liveUrl) && project.allowIframe;
+  const hasLiveUrl = Boolean(project.liveUrl);
+
+  useEffect(() => {
+    if (!hasLiveIframe) return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      const width = el.clientWidth;
+      if (width > 0) {
+        setScale(width / DESKTOP_VIEWPORT_WIDTH);
+      }
+    };
+
+    updateScale();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(updateScale);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+
+    window.addEventListener('resize', updateScale);
+    return () => window.removeEventListener('resize', updateScale);
+  }, [hasLiveIframe]);
+
+  const coverBody = (
+    <div
+      ref={containerRef}
+      className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#080E1C]"
+    >
+      {hasThumbnail && project.thumbnail ? (
+        <img
+          src={project.thumbnail}
+          alt={`Preview de ${project.name}`}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        />
+      ) : hasLiveIframe ? (
+        <>
+          {!iframeLoaded && (
+            <div
+              aria-hidden="true"
+              className="animate-shimmer absolute inset-0 z-10 flex flex-col justify-between bg-[#080E1C] p-4"
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-slate-700" />
+                <span className="h-2 w-2 rounded-full bg-slate-700" />
+                <span className="h-2 w-2 rounded-full bg-slate-700" />
+              </div>
+              <div className="space-y-2">
+                <div className="h-3 w-2/3 rounded bg-slate-800" />
+                <div className="h-2.5 w-1/2 rounded bg-slate-800/70" />
+              </div>
+            </div>
+          )}
+
+          <iframe
+            src={project.liveUrl}
+            title={`Miniatura de ${project.name}`}
+            loading="lazy"
+            tabIndex={-1}
+            aria-hidden="true"
+            onLoad={() => setIframeLoaded(true)}
+            sandbox="allow-scripts allow-same-origin"
+            style={{
+              width: `${DESKTOP_VIEWPORT_WIDTH}px`,
+              height: `${DESKTOP_VIEWPORT_HEIGHT}px`,
+              transform: `scale(${scale})`,
+              transformOrigin: 'top left',
+            }}
+            className={`pointer-events-none block border-0 bg-white transition-opacity duration-500 ${
+              iframeLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        </>
+      ) : (
+        <CategoryBlueprint category={project.category} />
+      )}
+
+      {/* Subtle bottom dark gradient overlay to blend cover seamlessly into card */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-gradient-to-t from-[#0D1425] via-[#0D1425]/35 to-transparent"
+      />
+
+      {hasLiveUrl && (
+        <span className="pointer-events-none absolute bottom-2.5 left-3 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#00E599]/35 bg-[#060A14]/85 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#00E599] opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100 group-focus-within/cover:opacity-100">
+          <MonitorPlay className="h-3 w-3" />
+          <span>Preview ao vivo</span>
+        </span>
+      )}
+    </div>
+  );
+
+  if (hasLiveUrl) {
+    return (
+      <button
+        type="button"
+        onClick={() => onPreview(project)}
+        aria-label={`Abrir preview ao vivo de ${project.name}`}
+        className="group/cover relative block w-full overflow-hidden rounded-xl text-left focus:outline-none focus:ring-2 focus:ring-[#00E599]/60 cursor-pointer"
+      >
+        {coverBody}
+      </button>
+    );
+  }
+
+  return coverBody;
+}
+
+export function ProjectCard({ project, onPreview, index }: ProjectCardProps) {
   const cardRef = useRef<HTMLElement>(null);
-  const visibleStack = project.stack.slice(0, isWide ? 8 : MAX_VISIBLE_STACK);
+  const visibleStack = project.stack.slice(0, MAX_VISIBLE_STACK);
   const remainingCount = project.stack.length - visibleStack.length;
   const hasLiveUrl = Boolean(project.liveUrl);
 
@@ -161,9 +270,7 @@ export function ProjectCard({
         ease: [0.16, 1, 0.3, 1],
       }}
       onMouseMove={handleMouseMove}
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0D1425]/90 p-6 transition-colors duration-300 hover:border-[#00E599]/40 ${
-        isWide ? 'lg:col-span-2' : 'lg:col-span-1'
-      }`}
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0D1425]/90 p-6 transition-colors duration-300 hover:border-[#00E599]/40"
     >
       {/* Mouse spotlight radial layer (GPU, zero React re-renders) */}
       <div
@@ -176,7 +283,7 @@ export function ProjectCard({
       />
 
       <div className="relative z-10 flex h-full flex-col">
-        <CategoryBlueprint category={project.category} isWide={isWide} />
+        <ProjectCover project={project} onPreview={onPreview} />
 
         <div className="mt-5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">

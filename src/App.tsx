@@ -10,6 +10,7 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { GithubMetricsSection } from './components/GithubMetricsSection';
 import { AboutStack } from './components/AboutStack';
 import { CertificatesSection } from './components/CertificatesSection';
+import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { LivePreviewModal } from './components/LivePreviewModal';
 
@@ -34,6 +35,8 @@ export function App() {
 
           <TechMarquee />
 
+          <AboutStack />
+
           <ProjectsSection
             projects={projects}
             onPreviewProject={(project) => setActiveProject(project)}
@@ -41,9 +44,9 @@ export function App() {
 
           <GithubMetricsSection />
 
-          <AboutStack />
-
           <CertificatesSection />
+
+          <ContactSection />
         </main>
 
         <Footer />

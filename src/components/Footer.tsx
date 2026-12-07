@@ -38,7 +38,7 @@ export function Footer() {
             <Mail className="h-4 w-4" />
           </a>
           <a
-            href="#topo"
+            href="#inicio"
             aria-label="Voltar ao topo"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-[#0D1425] px-3.5 py-2.5 font-mono text-xs font-medium text-slate-300 transition-colors hover:border-[#00E599]/40 hover:text-[#00E599]"
           >

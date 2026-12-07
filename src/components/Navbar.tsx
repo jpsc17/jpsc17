@@ -48,7 +48,7 @@ export function Navbar() {
           }`}
         >
           <a
-            href="#topo"
+            href="#inicio"
             className="group inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-slate-100"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#00E599]/35 bg-[#00E599]/10 font-mono text-xs font-bold text-[#00E599] transition-transform duration-300 group-hover:scale-105 group-hover:bg-[#00E599]/20">
@@ -59,30 +59,36 @@ export function Navbar() {
             </span>
           </a>
 
-          <nav aria-label="Navegação principal" className="flex items-center gap-1 sm:gap-2">
-            <a
-              href="#projetos"
-              className="rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
-            >
-              Projetos
-            </a>
-            <a
-              href="#github"
-              className="rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
-            >
-              Métricas
-            </a>
+          <nav aria-label="Navegação principal" className="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1.5">
             <a
               href="#sobre"
-              className="rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
+              className="rounded-xl px-2 py-1.5 text-[11px] font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
             >
               Sobre
             </a>
             <a
+              href="#projetos"
+              className="rounded-xl px-2 py-1.5 text-[11px] font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
+            >
+              Projetos
+            </a>
+            <a
+              href="#metricas"
+              className="rounded-xl px-2 py-1.5 text-[11px] font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
+            >
+              Métricas
+            </a>
+            <a
               href="#certificados"
-              className="rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
+              className="rounded-xl px-2 py-1.5 text-[11px] font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
             >
               Certificados
+            </a>
+            <a
+              href="#contato"
+              className="rounded-xl px-2 py-1.5 text-[11px] font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
+            >
+              Contato
             </a>
           </nav>
 

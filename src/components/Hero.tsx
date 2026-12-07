@@ -18,7 +18,7 @@ export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
   );
 
   return (
-    <section id="topo" className="relative z-10 py-20 sm:py-28 lg:py-36">
+    <section id="inicio" className="relative z-10 scroll-mt-24 py-20 sm:py-28 lg:py-36">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -75,10 +75,10 @@ export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
           </a>
 
           <a
-            href="#github"
+            href="#contato"
             className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-[#0D1425]/90 px-5 py-3.5 text-sm font-semibold text-slate-100 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-500 hover:bg-[#131D35]"
           >
-            <span>Métricas do GitHub</span>
+            <span>Entrar em contato</span>
           </a>
 
           <div className="flex items-center gap-2 sm:ml-2">

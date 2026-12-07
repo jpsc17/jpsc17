@@ -1,92 +1,11 @@
-import { useState } from 'react';
 import { motion } from 'framer-motion';
-import {
-  Calendar,
-  Check,
-  Copy,
-  Database,
-  ExternalLink,
-  Layout,
-  Linkedin,
-  Mail,
-  MapPin,
-  Network,
-  Server,
-} from 'lucide-react';
+import { Calendar, MapPin } from 'lucide-react';
 import seducLogo from '../assets/institutions/seduc-pa.png';
 import unamaLogo from '../assets/institutions/unama.jpg';
 import { EDUCATION, EXPERIENCE, PROFILE } from '../data/profile';
 import { calculateAge, formatDurationSince } from '../utils/dateUtils';
-import { TechIcon } from './TechIcon';
-
-const SKILL_AREAS = [
-  {
-    title: 'Back-end & APIs',
-    description: 'Construção de APIs REST, regras de negócio, autenticação e persistência.',
-    icon: Server,
-    items: [
-      'Node.js',
-      'Express.js',
-      'SQLite',
-      'Python',
-      'FastAPI',
-      'Flask',
-      'Rust (Axum)',
-      'NestJS',
-      'JWT & NextAuth',
-    ],
-  },
-  {
-    title: 'Dados, SQL & Automação',
-    description: 'Extração, limpeza, auditoria de bases e painéis orientados a decisão.',
-    icon: Database,
-    items: [
-      'SQL',
-      'PostgreSQL',
-      'PLpgSQL',
-      'Pandas',
-      'Drizzle ORM',
-      'SQLAlchemy',
-      'Chart.js',
-      'Power BI',
-      'n8n',
-      'Automação ETL',
-    ],
-  },
-  {
-    title: 'Front-end & UI',
-    description: 'Interfaces responsivas, acessíveis e componentizadas.',
-    icon: Layout,
-    items: [
-      'React',
-      'TypeScript',
-      'Next.js',
-      'TanStack Start',
-      'Tailwind CSS',
-      'Vite',
-      'Radix UI',
-      'HTML5 & CSS3',
-    ],
-  },
-  {
-    title: 'Redes, Infra & Entrega',
-    description: 'Fundamentos de redes, segurança operacional e deploy em nuvem.',
-    icon: Network,
-    items: [
-      'Redes de Computadores',
-      'Endereçamento IP',
-      'Segurança de Redes',
-      'Docker',
-      'Git & GitHub',
-      'Vercel',
-      'GitHub Pages',
-    ],
-  },
-];
 
 export function AboutStack() {
-  const [copied, setCopied] = useState(false);
-
   const age = calculateAge(
     PROFILE.birthDate.year,
     PROFILE.birthDate.month,
@@ -97,138 +16,62 @@ export function AboutStack() {
     EXPERIENCE.startMonth,
   );
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(PROFILE.email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
-    } catch {
-      window.location.href = `mailto:${PROFILE.email}`;
-    }
-  };
-
   return (
     <section
       id="sobre"
-      className="relative z-10 border-t border-slate-800/80 bg-[#080E1C]/80 py-20 sm:py-28"
+      className="relative z-10 scroll-mt-24 border-t border-slate-800/80 bg-[#080E1C]/80 py-20 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-flow-dense grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Sobre Mim */}
+          {/* Sobre Mim (full width card, 2-col internal layout on desktop) */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.5 }}
-            className="rounded-2xl border border-slate-800/90 bg-[#0D1425]/90 p-7 sm:p-9 lg:col-span-7"
+            className="rounded-2xl border border-slate-800/90 bg-[#0D1425]/90 p-7 sm:p-9 lg:col-span-12"
           >
-            <span className="font-mono text-xs font-semibold tracking-widest text-[#00E599] uppercase">
-              Sobre Mim
-            </span>
-            <h2 className="mt-2.5 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              {PROFILE.name} — Back-end, Dados &amp; Full-Stack
-            </h2>
-
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A14] px-3 py-1.5 font-mono text-xs text-slate-200">
-                <Calendar className="h-3.5 w-3.5 text-[#00E599]" />
-                <span>
-                  {age} anos ({PROFILE.birthDate.formatted})
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+              <div className="lg:col-span-5">
+                <span className="font-mono text-xs font-semibold tracking-widest text-[#00E599] uppercase">
+                  Sobre Mim
                 </span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A14] px-3 py-1.5 font-mono text-xs text-slate-200">
-                <MapPin className="h-3.5 w-3.5 text-[#00E599]" />
-                <span>{PROFILE.location}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A14] px-3 py-1.5 font-mono text-xs text-slate-200">
-                <img
-                  src={seducLogo}
-                  alt="SEDUC-PA"
-                  loading="lazy"
-                  decoding="async"
-                  className="h-4 w-4 rounded-sm bg-white object-contain p-0.5"
-                />
-                <span>Estagiário TI · SEDUC-PA</span>
-              </span>
-            </div>
+                <h2 className="mt-2.5 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                  {PROFILE.name} — Back-end, Dados &amp; Full-Stack
+                </h2>
 
-            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-300 sm:text-base">
-              {PROFILE.bio.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-
-            <blockquote className="mt-6 rounded-xl border border-slate-800 bg-[#060A14]/80 p-4 text-sm italic text-slate-300">
-              “{PROFILE.quote}”
-            </blockquote>
-          </motion.div>
-
-          {/* Contato & LinkedIn */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.5, delay: 0.08 }}
-            className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#00E599]/25 bg-gradient-to-br from-[#0D1425] via-[#0B1622] to-[#081A18] p-7 sm:p-9 lg:col-span-5"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-[#00E599]/10 blur-2xl"
-            />
-
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#00E599]/30 bg-[#00E599]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#00E599]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#00E599] animate-pulse" />
-                <span>Disponível para oportunidades Full-Stack</span>
-              </div>
-
-              <h3 className="mt-5 font-display text-2xl font-bold tracking-tight text-white">
-                Conecte-se comigo
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                Acompanhe minha trajetória profissional no LinkedIn ou entre em contato direto
-                por e-mail para projetos, estágios e vagas em desenvolvimento.
-              </p>
-            </div>
-
-            <div className="mt-7 space-y-3">
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="flex w-full items-center justify-between rounded-xl border border-slate-700/80 bg-[#060A14]/90 px-4 py-3 text-left transition-all hover:border-[#00E599]/50 cursor-pointer"
-              >
-                <div className="min-w-0">
-                  <span className="block font-mono text-[10px] tracking-wider text-slate-400 uppercase">
-                    Copiar e-mail direto
+                <div className="mt-5 flex flex-wrap gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A14] px-3 py-1.5 font-mono text-xs text-slate-200">
+                    <Calendar className="h-3.5 w-3.5 text-[#00E599]" />
+                    <span>
+                      {age} anos ({PROFILE.birthDate.formatted})
+                    </span>
                   </span>
-                  <span className="block truncate font-mono text-xs font-medium text-slate-100 sm:text-sm">
-                    {PROFILE.email}
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A14] px-3 py-1.5 font-mono text-xs text-slate-200">
+                    <MapPin className="h-3.5 w-3.5 text-[#00E599]" />
+                    <span>{PROFILE.location}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A14] px-3 py-1.5 font-mono text-xs text-slate-200">
+                    <img
+                      src={seducLogo}
+                      alt="SEDUC-PA"
+                      loading="lazy"
+                      decoding="async"
+                      className="h-4 w-4 rounded-sm bg-white object-contain p-0.5"
+                    />
+                    <span>Estagiário TI · SEDUC-PA</span>
                   </span>
                 </div>
-                <span className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#00E599]/15 text-[#00E599]">
-                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                </span>
-              </button>
 
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <a
-                  href={PROFILE.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-500/35 bg-sky-500/15 px-4 py-3 text-xs font-bold text-sky-300 transition-colors hover:bg-sky-500/25"
-                >
-                  <Linkedin className="h-4 w-4" />
-                  <span>LinkedIn</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                <blockquote className="mt-6 rounded-xl border border-slate-800 bg-[#060A14]/80 p-4 text-sm italic text-slate-300">
+                  “{PROFILE.quote}”
+                </blockquote>
+              </div>
 
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00E599] px-4 py-3 text-xs font-bold text-[#04120C] transition-colors hover:bg-[#19F0A6]"
-                >
-                  <Mail className="h-4 w-4" />
-                  <span>Enviar e-mail</span>
-                </a>
+              <div className="space-y-4 text-sm leading-relaxed text-slate-300 sm:text-base lg:col-span-7">
+                {PROFILE.bio.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
               </div>
             </div>
           </motion.div>
@@ -335,59 +178,6 @@ export function AboutStack() {
               ))}
             </div>
           </motion.div>
-
-          {/* Competências & Habilidades (4 x 3 cols = 12 cols) */}
-          <div className="lg:col-span-12 pt-2">
-            <div className="mb-4">
-              <span className="font-mono text-xs font-semibold tracking-widest text-[#00E599] uppercase">
-                Stack &amp; Competências
-              </span>
-              <h3 className="mt-1 font-display text-2xl font-bold text-white">
-                Habilidades Técnicas
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {SKILL_AREAS.map((area, index) => {
-                const Icon = area.icon;
-                return (
-                  <motion.div
-                    key={area.title}
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-60px' }}
-                    transition={{ duration: 0.45, delay: index * 0.06 }}
-                    className="group rounded-2xl border border-slate-800/90 bg-[#0D1425]/85 p-5 transition-colors duration-200 hover:border-[#00E599]/35"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#00E599]/25 bg-[#00E599]/10 text-[#00E599] transition-transform duration-300 group-hover:scale-105">
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <h4 className="font-display text-sm font-bold text-white">
-                        {area.title}
-                      </h4>
-                    </div>
-
-                    <p className="mt-2.5 text-xs leading-relaxed text-slate-400">
-                      {area.description}
-                    </p>
-
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {area.items.map((item) => (
-                        <span
-                          key={item}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/60 bg-slate-900/80 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300"
-                        >
-                          <TechIcon name={item} className="h-3.5 w-3.5 shrink-0" />
-                          <span>{item}</span>
-                        </span>
-                      ))}
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
         </div>
       </div>
     </section>
