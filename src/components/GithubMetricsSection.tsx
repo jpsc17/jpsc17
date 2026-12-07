@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Activity,
@@ -12,57 +12,14 @@ import {
   Network,
   Server,
 } from 'lucide-react';
-import rawStats from '../data/githubStats.json';
+import {
+  useGithubStats,
+  type CalendarDay,
+  type GithubStatsData,
+} from '../context/GithubStatsContext';
 import { PROFILE } from '../data/profile';
 import { formatDatePtBr } from '../utils/dateUtils';
 import { TechIcon } from './TechIcon';
-
-interface CalendarDay {
-  date: string;
-  count: number;
-  level: number;
-}
-
-interface GithubStatsData {
-  username: string;
-  generatedAt: string;
-  summary: {
-    totalCommits: number;
-    totalContributions: number;
-    yearCommits: number;
-    yearContributions: number;
-    totalRepos: number;
-    publicRepos: number;
-    privateRepos: number;
-    activeDays12m: number;
-    bestStreak: number;
-    peakDay: {
-      date: string;
-      count: number;
-    };
-  };
-  yearly: Array<{
-    year: number;
-    commits: number;
-    contributions: number;
-  }>;
-  monthly: Array<{
-    ym: string;
-    label: string;
-    year: string;
-    count: number;
-  }>;
-  languages: Array<{
-    name: string;
-    bytes: number;
-    percentage: number;
-    repos: number;
-    color: string;
-  }>;
-  calendarWeeks: CalendarDay[][];
-}
-
-const stats = rawStats as GithubStatsData;
 
 const SKILL_AREAS = [
   {
@@ -138,44 +95,31 @@ const HEATMAP_COLORS: Record<number, string> = {
 };
 
 export function GithubMetricsSection() {
-  const [livePublicRepos, setLivePublicRepos] = useState<number>(stats.summary.publicRepos);
+  const { stats, isLive } = useGithubStats();
   const [hoveredMonth, setHoveredMonth] = useState<GithubStatsData['monthly'][number] | null>(
     null
   );
   const [hoveredDay, setHoveredDay] = useState<CalendarDay | null>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch(`https://api.github.com/users/${stats.username}`, {
-      signal: controller.signal,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && typeof data.public_repos === 'number') {
-          setLivePublicRepos(data.public_repos);
-        }
-      })
-      .catch(() => {
-        // Fallback silencioso para snapshot estático em caso de rate limit ou offline
-      });
-    return () => controller.abort();
-  }, []);
+  const firstYear = stats.yearly[0]?.year ?? 2024;
+  const latestYearData = stats.yearly[stats.yearly.length - 1];
+  const latestYear = latestYearData?.year ?? new Date().getFullYear();
+  const latestYearCommits = latestYearData?.commits ?? stats.summary.yearCommits;
 
   const maxMonthlyCount = Math.max(...stats.monthly.map((m) => m.count), 1);
   const maxYearlyContribs = Math.max(...stats.yearly.map((y) => y.contributions), 1);
-  const totalReposUpdated = livePublicRepos + stats.summary.privateRepos;
 
   const kpis = [
     {
       label: 'Commits históricos',
       value: stats.summary.totalCommits.toLocaleString('pt-BR'),
-      detail: `${stats.summary.yearCommits} commits em 2026`,
+      detail: `${latestYearCommits} commits em ${latestYear}`,
       icon: GitCommitHorizontal,
     },
     {
       label: 'Repositórios',
-      value: totalReposUpdated.toLocaleString('pt-BR'),
-      detail: `${livePublicRepos} públicos · ${stats.summary.privateRepos} privados`,
+      value: stats.summary.totalRepos.toLocaleString('pt-BR'),
+      detail: `${stats.summary.publicRepos} públicos · ${stats.summary.privateRepos} privados`,
       icon: FolderGit2,
     },
     {
@@ -252,7 +196,7 @@ export function GithubMetricsSection() {
                 GitHub
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-                {`Consolidado da conta @${stats.username} em repositórios públicos e privados de 2024 a 2026.`}
+                {`Consolidado da conta @${stats.username} (${firstYear}–${latestYear}) · Atualizado em ${formatDatePtBr(stats.generatedAt)}${isLive ? ' · Sincronizado ao vivo' : ''}`}
               </p>
             </div>
 
@@ -425,7 +369,7 @@ export function GithubMetricsSection() {
 
             <div className="border-t border-slate-800/80 pt-5">
               <h4 className="font-mono text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                Evolução anual (2024 – 2026)
+                {`Evolução anual (${firstYear} – ${latestYear})`}
               </h4>
               <div className="mt-3 space-y-2.5">
                 {stats.yearly.map((y) => {

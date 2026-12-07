@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDownRight, ArrowRight } from 'lucide-react';
 import certificadosData from '../data/certificados.json';
-import githubStats from '../data/githubStats.json';
+import { useGithubStats } from '../context/GithubStatsContext';
 import { PROFILE } from '../data/profile';
 import projectsData from '../data/projects.json';
 import { resolvePublicAsset } from '../utils/assetUrl';
@@ -13,9 +13,10 @@ const CORE_STACK = ['TypeScript', 'Node.js', 'Python', 'PostgreSQL', 'React', 'N
 
 export function Hero() {
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const { stats } = useGithubStats();
 
   const totalProjects = projectsData.length;
-  const totalCommits = githubStats.summary.totalCommits;
+  const totalCommits = stats.summary.totalCommits;
   const totalCertificates = certificadosData.length;
 
   return (

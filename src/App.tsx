@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import projectsData from './data/projects.json';
+import { GithubStatsProvider } from './context/GithubStatsContext';
 import type { Project } from './types/project';
 import { AmbientBackground } from './components/AmbientBackground';
 import { Navbar } from './components/Navbar';
@@ -20,34 +21,36 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative flex min-h-screen flex-col bg-[#060A14] text-slate-50">
-        <AmbientBackground />
-        <Navbar />
+      <GithubStatsProvider>
+        <div className="relative flex min-h-screen flex-col bg-[#060A14] text-slate-50">
+          <AmbientBackground />
+          <Navbar />
 
-        <main className="w-full max-w-full flex-1 overflow-x-hidden">
-          <Hero />
+          <main className="w-full max-w-full flex-1 overflow-x-hidden">
+            <Hero />
 
-          <AboutStack />
+            <AboutStack />
 
-          <ProjectsSection
-            projects={projects}
-            onPreviewProject={(project) => setActiveProject(project)}
+            <ProjectsSection
+              projects={projects}
+              onPreviewProject={(project) => setActiveProject(project)}
+            />
+
+            <GithubMetricsSection />
+
+            <CertificatesSection />
+
+            <ContactSection />
+          </main>
+
+          <Footer />
+
+          <LivePreviewModal
+            project={activeProject}
+            onClose={() => setActiveProject(null)}
           />
-
-          <GithubMetricsSection />
-
-          <CertificatesSection />
-
-          <ContactSection />
-        </main>
-
-        <Footer />
-
-        <LivePreviewModal
-          project={activeProject}
-          onClose={() => setActiveProject(null)}
-        />
-      </div>
+        </div>
+      </GithubStatsProvider>
     </MotionConfig>
   );
 }
