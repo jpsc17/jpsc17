@@ -7,7 +7,9 @@ import {
   Lock,
   MonitorPlay,
 } from 'lucide-react';
+import seducLogo from '../assets/institutions/seduc-pa.png';
 import type { Project, ProjectCategory } from '../types/project';
+import { TechIcon } from './TechIcon';
 
 interface ProjectCardProps {
   project: Project;
@@ -177,9 +179,25 @@ export function ProjectCard({
         <CategoryBlueprint category={project.category} isWide={isWide} />
 
         <div className="mt-5 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center rounded-lg border border-[#00E599]/25 bg-[#00E599]/10 px-2.5 py-1 font-mono text-[11px] font-medium text-[#00E599]">
-            {project.category}
-          </span>
+          <div className="flex items-center gap-2">
+            {project.id.includes('seduc') && (
+              <span
+                title="SEDUC-PA"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-700/80 bg-white p-0.5"
+              >
+                <img
+                  src={seducLogo}
+                  alt="SEDUC-PA"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-contain"
+                />
+              </span>
+            )}
+            <span className="inline-flex items-center rounded-lg border border-[#00E599]/25 bg-[#00E599]/10 px-2.5 py-1 font-mono text-[11px] font-medium text-[#00E599]">
+              {project.category}
+            </span>
+          </div>
 
           <div className="flex items-center gap-2">
             {project.featured && (
@@ -219,9 +237,10 @@ export function ProjectCard({
           {visibleStack.map((tech) => (
             <span
               key={tech}
-              className="rounded-md border border-slate-700/60 bg-slate-900/75 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300 transition-colors group-hover:border-slate-600/80"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/60 bg-slate-900/75 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300 transition-colors group-hover:border-slate-600/80"
             >
-              {tech}
+              <TechIcon name={tech} className="h-3.5 w-3.5 shrink-0" />
+              <span>{tech}</span>
             </span>
           ))}
           {remainingCount > 0 && (

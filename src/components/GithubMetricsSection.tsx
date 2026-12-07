@@ -11,6 +11,7 @@ import {
 import rawStats from '../data/githubStats.json';
 import { PROFILE } from '../data/profile';
 import { formatDatePtBr } from '../utils/dateUtils';
+import { TechIcon } from './TechIcon';
 
 interface CalendarDay {
   date: string;
@@ -295,8 +296,9 @@ export function GithubMetricsSection() {
                 {stats.languages.map((lang) => (
                   <div key={lang.name} className="flex items-center justify-between gap-2 text-xs">
                     <span className="inline-flex min-w-0 items-center gap-2 text-slate-200">
+                      <TechIcon name={lang.name} className="h-3.5 w-3.5 shrink-0" />
                       <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        className="h-2 w-2 shrink-0 rounded-full"
                         style={{ backgroundColor: lang.color }}
                       />
                       <span className="truncate font-medium">{lang.name}</span>

@@ -1,4 +1,10 @@
+import { TechIcon } from './TechIcon';
+
 const STACK_ITEMS = [
+  'Node.js',
+  'Express.js',
+  'SQLite',
+  'n8n',
   'React 19',
   'TypeScript',
   'Next.js',
@@ -35,8 +41,9 @@ export function TechMarquee() {
         <div className="animate-marquee items-center gap-8">
           {repeated.map((item, idx) => (
             <div key={`${item}-${idx}`} className="flex items-center gap-8">
-              <span className="whitespace-nowrap font-mono text-xs font-medium tracking-wider text-slate-300/90 uppercase transition-colors hover:text-[#00E599]">
-                {item}
+              <span className="inline-flex items-center gap-2 whitespace-nowrap font-mono text-xs font-medium tracking-wider text-slate-300/90 uppercase transition-colors hover:text-[#00E599]">
+                <TechIcon name={item} className="h-4 w-4 shrink-0" />
+                <span>{item}</span>
               </span>
               <span
                 aria-hidden="true"

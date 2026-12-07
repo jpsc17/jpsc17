@@ -8,30 +8,37 @@ import {
   X,
   ZoomIn,
 } from 'lucide-react';
+import ciscoLogo from '../assets/institutions/cisco.png';
+import dioLogo from '../assets/institutions/dio.png';
 import certificadosData from '../data/certificados.json';
 import { PROFILE } from '../data/profile';
 
 interface RawCertificate {
   titulo: string;
   data: string;
-  imagem: string;
+  imagem: string | null;
   link: string | null;
 }
 
 type CertificateCategory =
+  | 'Redes & Segurança'
   | 'Dados, IA e Excel'
   | 'Node.js e Mobile'
   | 'Python, Java e Fundamentos';
 
 type CategoryFilter = 'Todos' | CertificateCategory;
+type CertificateIssuer = 'Cisco' | 'DIO';
 
 interface CategorizedCertificate extends RawCertificate {
   id: string;
   category: CertificateCategory;
+  issuer: CertificateIssuer;
+  issuerLogo: string;
 }
 
 const CATEGORIES: CategoryFilter[] = [
   'Todos',
+  'Redes & Segurança',
   'Dados, IA e Excel',
   'Node.js e Mobile',
   'Python, Java e Fundamentos',
@@ -39,12 +46,16 @@ const CATEGORIES: CategoryFilter[] = [
 
 const INITIAL_VISIBLE_COUNT = 6;
 
+const NETWORK_SECURITY_PATTERN = /\bcisco\b|\bnetwork\b|troubleshooting|\bsecurity\b/i;
 const NODE_MOBILE_PATTERN =
   /\bnode(?:\.js)?\b|\bnpm\b|mobile|meutudo|commonjs|ecmascript|mario kart|shopee/i;
 const DATA_AI_EXCEL_PATTERN =
   /excel|\bia\b|\bai\b|intelig[eê]ncia artificial|prompts?|dados|dashboard|copilot|\bsql\b|power query|\betl\b|reclame aqui|imposto de renda|investimentos/i;
 
 function categorizeCertificate(titulo: string): CertificateCategory {
+  if (NETWORK_SECURITY_PATTERN.test(titulo)) {
+    return 'Redes & Segurança';
+  }
   if (NODE_MOBILE_PATTERN.test(titulo)) {
     return 'Node.js e Mobile';
   }
@@ -54,13 +65,64 @@ function categorizeCertificate(titulo: string): CertificateCategory {
   return 'Python, Java e Fundamentos';
 }
 
+function detectIssuer(cert: RawCertificate): {
+  issuer: CertificateIssuer;
+  issuerLogo: string;
+} {
+  const isCisco =
+    NETWORK_SECURITY_PATTERN.test(cert.titulo) ||
+    Boolean(cert.link && cert.link.includes('credly.com'));
+  if (isCisco) {
+    return { issuer: 'Cisco', issuerLogo: ciscoLogo };
+  }
+  return { issuer: 'DIO', issuerLogo: dioLogo };
+}
+
 const CERTIFICATES: CategorizedCertificate[] = (certificadosData as RawCertificate[]).map(
-  (cert, index) => ({
-    ...cert,
-    id: `cert-${index}`,
-    category: categorizeCertificate(cert.titulo),
-  }),
+  (cert, index) => {
+    const { issuer, issuerLogo } = detectIssuer(cert);
+    return {
+      ...cert,
+      id: `cert-${index}`,
+      category: categorizeCertificate(cert.titulo),
+      issuer,
+      issuerLogo,
+    };
+  },
 );
+
+function CiscoBadgeCover({
+  titulo,
+  enlarged = false,
+}: {
+  titulo: string;
+  enlarged?: boolean;
+}) {
+  return (
+    <div
+      className={`relative flex aspect-[16/10] w-full flex-col items-center justify-center overflow-hidden bg-[#041527] px-6 text-center ${
+        enlarged ? 'rounded-xl border border-slate-800/90' : ''
+      }`}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(27,160,215,0.22),transparent_70%)]"
+      />
+      <img
+        src={ciscoLogo}
+        alt={`Logo Cisco — ${titulo}`}
+        loading="lazy"
+        decoding="async"
+        className={`relative z-10 object-contain transition-transform duration-500 ease-out ${
+          enlarged ? 'h-24 w-24 sm:h-28 sm:w-28' : 'h-20 w-20 group-hover:scale-105'
+        }`}
+      />
+      <span className="relative z-10 mt-3 font-mono text-[11px] font-medium tracking-wider text-sky-300/90 uppercase">
+        Credencial Verificada · Credly
+      </span>
+    </div>
+  );
+}
 
 export function CertificatesSection() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('Todos');
@@ -70,6 +132,7 @@ export function CertificatesSection() {
   const categoryCounts = useMemo(() => {
     const counts: Record<CategoryFilter, number> = {
       Todos: CERTIFICATES.length,
+      'Redes & Segurança': 0,
       'Dados, IA e Excel': 0,
       'Node.js e Mobile': 0,
       'Python, Java e Fundamentos': 0,
@@ -134,8 +197,8 @@ export function CertificatesSection() {
               Certificados
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-              Credenciais técnicas em dados, inteligência artificial, desenvolvimento back-end e
-              fundamentos de engenharia. Clique em qualquer certificado para ampliar.
+              Credenciais verificadas da Cisco e DIO em redes, dados, inteligência artificial e
+              desenvolvimento. Clique em qualquer certificado para ampliar.
             </p>
           </div>
 
@@ -223,13 +286,17 @@ export function CertificatesSection() {
                 className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0D1425]/90 text-left transition-colors duration-200 hover:border-[#00E599]/40 focus:outline-none focus:ring-2 focus:ring-[#00E599]/50 cursor-pointer"
               >
                 <div className="overflow-hidden border-b border-slate-800/80 bg-[#080E1C]">
-                  <img
-                    src={cert.imagem}
-                    alt={cert.titulo}
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
+                  {cert.imagem ? (
+                    <img
+                      src={cert.imagem}
+                      alt={cert.titulo}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <CiscoBadgeCover titulo={cert.titulo} />
+                  )}
                 </div>
 
                 <div className="flex flex-1 flex-col justify-between gap-3 p-5">
@@ -237,12 +304,23 @@ export function CertificatesSection() {
                     {cert.titulo}
                   </h3>
 
-                  <div className="flex items-center justify-between font-mono text-xs text-slate-400">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5 text-[#00E599]/80" />
-                      <span>{cert.data}</span>
+                  <div className="flex items-center justify-between gap-2 font-mono text-xs text-slate-400">
+                    <span className="inline-flex items-center gap-2">
+                      <img
+                        src={cert.issuerLogo}
+                        alt={cert.issuer}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-5 w-5 rounded-md object-cover"
+                      />
+                      <span className="font-semibold text-slate-200">{cert.issuer}</span>
+                      <span className="text-slate-600">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5 text-[#00E599]/80" />
+                        <span>{cert.data}</span>
+                      </span>
                     </span>
-                    <ZoomIn className="h-4 w-4 text-slate-500 opacity-0 transition-all duration-200 group-hover:text-[#00E599] group-hover:opacity-100" />
+                    <ZoomIn className="h-4 w-4 shrink-0 text-slate-500 opacity-0 transition-all duration-200 group-hover:text-[#00E599] group-hover:opacity-100" />
                   </div>
                 </div>
               </motion.button>
@@ -300,21 +378,35 @@ export function CertificatesSection() {
                 type="button"
                 onClick={() => setSelectedCert(null)}
                 aria-label="Fechar certificado"
-                className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-[#060A14]/90 text-slate-300 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
+                className="absolute right-4 top-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-[#060A14]/90 text-slate-300 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <img
-                src={selectedCert.imagem}
-                alt={selectedCert.titulo}
-                loading="lazy"
-                decoding="async"
-                className="aspect-[16/10] w-full rounded-xl border border-slate-800/90 bg-[#080E1C] object-cover"
-              />
+              {selectedCert.imagem ? (
+                <img
+                  src={selectedCert.imagem}
+                  alt={selectedCert.titulo}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[16/10] w-full rounded-xl border border-slate-800/90 bg-[#080E1C] object-cover"
+                />
+              ) : (
+                <CiscoBadgeCover titulo={selectedCert.titulo} enlarged />
+              )}
 
               <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div className="min-w-0">
+                  <div className="mb-2 inline-flex items-center gap-2 font-mono text-xs text-slate-300">
+                    <img
+                      src={selectedCert.issuerLogo}
+                      alt={selectedCert.issuer}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-5 w-5 rounded-md object-cover"
+                    />
+                    <span className="font-semibold text-white">{selectedCert.issuer}</span>
+                  </div>
                   <h3
                     id="certificate-modal-title"
                     className="font-display text-lg font-bold leading-snug text-white sm:text-xl"

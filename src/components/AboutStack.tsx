@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Briefcase,
   Calendar,
   Check,
   Copy,
   Database,
   ExternalLink,
-  GraduationCap,
   Layout,
   Linkedin,
   Mail,
@@ -15,8 +13,11 @@ import {
   Network,
   Server,
 } from 'lucide-react';
+import seducLogo from '../assets/institutions/seduc-pa.png';
+import unamaLogo from '../assets/institutions/unama.jpg';
 import { EDUCATION, EXPERIENCE, PROFILE } from '../data/profile';
 import { calculateAge, formatDurationSince } from '../utils/dateUtils';
+import { TechIcon } from './TechIcon';
 
 const SKILL_AREAS = [
   {
@@ -48,6 +49,7 @@ const SKILL_AREAS = [
       'SQLAlchemy',
       'Chart.js',
       'Power BI',
+      'n8n',
       'Automação ETL',
     ],
   },
@@ -139,7 +141,13 @@ export function AboutStack() {
                 <span>{PROFILE.location}</span>
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A14] px-3 py-1.5 font-mono text-xs text-slate-200">
-                <Briefcase className="h-3.5 w-3.5 text-[#00E599]" />
+                <img
+                  src={seducLogo}
+                  alt="SEDUC-PA"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-4 w-4 rounded-sm bg-white object-contain p-0.5"
+                />
                 <span>Estagiário TI · SEDUC-PA</span>
               </span>
             </div>
@@ -236,8 +244,14 @@ export function AboutStack() {
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#00E599]/25 bg-[#00E599]/10 text-[#00E599]">
-                  <Briefcase className="h-5 w-5" />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-700/80 bg-white p-1.5">
+                  <img
+                    src={seducLogo}
+                    alt="SEDUC-PA"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div>
                   <span className="font-mono text-[11px] font-semibold tracking-wider text-[#00E599] uppercase">
@@ -280,8 +294,14 @@ export function AboutStack() {
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-500/25 bg-cyan-500/10 text-cyan-400">
-                  <GraduationCap className="h-5 w-5" />
+                <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-emerald-500/35 bg-[#060A14]">
+                  <img
+                    src={unamaLogo}
+                    alt="UNAMA — Universidade da Amazônia"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
                 </div>
                 <div>
                   <span className="font-mono text-[11px] font-semibold tracking-wider text-cyan-400 uppercase">
@@ -356,9 +376,10 @@ export function AboutStack() {
                       {area.items.map((item) => (
                         <span
                           key={item}
-                          className="rounded-md border border-slate-700/60 bg-slate-900/80 px-2 py-1 font-mono text-[11px] font-medium text-slate-300"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/60 bg-slate-900/80 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300"
                         >
-                          {item}
+                          <TechIcon name={item} className="h-3.5 w-3.5 shrink-0" />
+                          <span>{item}</span>
                         </span>
                       ))}
                     </div>
