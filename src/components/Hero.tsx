@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowDownRight } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { DevCard } from './DevCard';
 
@@ -13,7 +13,7 @@ export function Hero() {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          {/* Coluna Esquerda: Identidade Direta */}
+          {/* Coluna Esquerda: Boas-vindas & Identidade */}
           <div className="lg:col-span-7">
             <motion.p
               initial={{ opacity: 0, y: 14 }}
@@ -21,16 +21,16 @@ export function Hero() {
               transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
               className="font-mono text-xs text-slate-400"
             >
-              Desenvolvedor Full-Stack &amp; Dados · Belém, PA
+              &gt; Olá, seja bem-vindo(a) · Sessão ativa
             </motion.p>
 
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.06, ease: EASE_OUT_EXPO }}
-              className="mt-3 font-display text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.5rem]"
+              className="mt-3 font-display text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.35rem]"
             >
-              {PROFILE.name}
+              {`Eu sou o ${PROFILE.name}.`}
             </motion.h1>
 
             <motion.p
@@ -39,7 +39,8 @@ export function Hero() {
               transition={{ duration: 0.6, delay: 0.12, ease: EASE_OUT_EXPO }}
               className="mt-3 font-display text-lg font-medium text-slate-200 sm:text-xl"
             >
-              Sistemas web, APIs e pipelines de dados em produção.
+              Desenvolvedor Full-Stack &amp; Dados — construindo sistemas web, APIs e pipelines em
+              produção.
             </motion.p>
 
             <motion.p
@@ -49,8 +50,8 @@ export function Hero() {
               className="mt-5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base"
             >
               Estudante de Análise e Desenvolvimento de Sistemas na UNAMA e estagiário de TI na
-              SEDUC-PA. Trabalho no dia a dia com Node.js, Python, TypeScript e SQL construindo
-              sistemas internos, painéis analíticos e automações.
+              SEDUC-PA. Aqui você pode acompanhar minha trajetória como uma jornada de desafios
+              técnicos reais e testar meus projetos rodando ao vivo.
             </motion.p>
 
             <motion.div
@@ -60,23 +61,23 @@ export function Hero() {
               className="mt-8 flex flex-wrap items-center gap-3.5"
             >
               <a
-                href="#projetos"
+                href="#jornada"
                 className="group inline-flex items-center gap-2 rounded-xl bg-[#2DD4BF] px-5 py-3 text-sm font-bold text-[#04120C] transition-colors duration-200 hover:bg-[#5EEAD4] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#060A14]"
               >
-                <span>Explorar vitrine ao vivo</span>
-                <ArrowDownRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                <span>Iniciar jornada</span>
+                <ArrowDown className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" />
               </a>
 
               <a
-                href="#contato"
+                href="#projetos"
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-transparent px-5 py-3 text-sm font-semibold text-slate-100 transition-colors duration-200 hover:border-slate-500 hover:bg-[#0D1425]"
               >
-                <span>Entrar em contato</span>
+                <span>Explorar vitrine ao vivo</span>
               </a>
             </motion.div>
           </div>
 
-          {/* Coluna Direita: Dark Foil Developer Card */}
+          {/* Coluna Direita: Ficha de Operador (Dark Foil Developer Card) */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

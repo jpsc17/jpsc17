@@ -67,6 +67,12 @@ export function Navbar() {
               Sobre
             </a>
             <a
+              href="#jornada"
+              className="rounded-xl px-2 py-1.5 text-[11px] font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
+            >
+              Jornada
+            </a>
+            <a
               href="#projetos"
               className="rounded-xl px-2 py-1.5 text-[11px] font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
             >

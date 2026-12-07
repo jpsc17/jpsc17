@@ -9,6 +9,7 @@ import { Hero } from './components/Hero';
 import { ProjectsSection } from './components/ProjectsSection';
 import { GithubMetricsSection } from './components/GithubMetricsSection';
 import { AboutStack } from './components/AboutStack';
+import { JourneySection } from './components/JourneySection';
 import { CertificatesSection } from './components/CertificatesSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
@@ -18,6 +19,13 @@ const projects = projectsData as Project[];
 
 export function App() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+
+  const handlePreviewProjectById = (projectId: string) => {
+    const found = projects.find((project) => project.id === projectId);
+    if (found) {
+      setActiveProject(found);
+    }
+  };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -30,6 +38,8 @@ export function App() {
             <Hero />
 
             <AboutStack />
+
+            <JourneySection onPreviewProjectById={handlePreviewProjectById} />
 
             <ProjectsSection
               projects={projects}

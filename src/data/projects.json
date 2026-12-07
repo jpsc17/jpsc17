@@ -3,13 +3,14 @@
     "id": "synapse-ai",
     "name": "SYNAPSE AI",
     "tagline": "Descoberta explicável, governança humana e integração auditável de dados",
-    "description": "Plataforma full-stack para ingestão, análise explicável e integração auditável de fontes de dados tabulares, combinando interface React/TypeScript com API FastAPI, Pandas e PostgreSQL.",
+    "description": "MVP do Hackathon UNAMA 2026: motor heurístico determinístico via webhooks autenticados do n8n para pontuar chaves candidatas em arquivos CSV/XLSX, exigindo aprovação humana antes do Data Bridge reconciliar correspondências e divergências em FastAPI e PostgreSQL.",
     "stack": [
       "React",
       "TypeScript",
       "Vite",
       "Tailwind CSS",
       "FastAPI",
+      "n8n",
       "Python",
       "Pandas",
       "PostgreSQL",
@@ -28,7 +29,7 @@
     "id": "raizes-delivery",
     "name": "Raízes Delivery App",
     "tagline": "Sistema completo de delivery, pedidos em tempo real e gestão para restaurantes",
-    "description": "Plataforma comercial desacoplada (SPA React + API REST Flask) que automatiza pedidos de ponta a ponta sem intermediários e oferece painel administrativo em tempo real para cozinha e gerência.",
+    "description": "Plataforma desacoplada (SPA React + API REST Flask com JWT e SQLAlchemy) que elimina comissões de intermediários, calcula taxa por região, atualiza status em tempo real no Radar de Pedidos da cozinha e oferece painel financeiro.",
     "stack": [
       "React",
       "TypeScript",
@@ -53,7 +54,7 @@
     "id": "gestao-designacoes-seduc",
     "name": "Gestão de Designações — SEDUC-PA",
     "tagline": "Plataforma GovTech para acompanhamento da rede, vínculos e equipes gestoras",
-    "description": "Aplicação institucional para a SAGEP/SEDUC-PA desenvolvida em Next.js 16 e Drizzle ORM sobre Neon PostgreSQL, estruturando conferência de vínculos e planejamento de designações escolares.",
+    "description": "Painel institucional para a SAGEP/SEDUC-PA em Next.js 16 e Drizzle ORM sobre Neon PostgreSQL com módulos Escolar, DRE e Sede, busca global (Ctrl+K), importação rastreada de planilhas via Python, desvios de lotação e auditoria.",
     "stack": [
       "Next.js",
       "React",
@@ -77,7 +78,7 @@
     "id": "sistema-seduc",
     "name": "SEDUC-PA · Resultados e Bonificação Escolar",
     "tagline": "Consolidação de indicadores, cálculo de desempate e premiação da rede estadual",
-    "description": "Ambiente integrado de ETL em Python e PostgreSQL/PLpgSQL acoplado a um painel Next.js analítico para validação estatística e consulta pública dos resultados das escolas estaduais do Pará.",
+    "description": "Pipeline ETL em Python (Pandas, OpenPyXL, Psycopg2) que extrai e audita notas escolares pelas 12 Regiões de Integração do Pará, atualiza views materializadas no PostgreSQL/PLpgSQL e publica o ranking no painel Next.js.",
     "stack": [
       "Next.js",
       "React",
@@ -99,7 +100,7 @@
     "id": "ponto-sagep-seduc",
     "name": "Ponto SAGEP • SEDUC-PA",
     "tagline": "Controle de frequência eletrônica com perímetro institucional e backend em Rust",
-    "description": "Sistema GovTech para registro diário de ponto, gestão segura de ocorrências/atestados, emissão de espelho mensal e fechamento eletrônico com visto da chefia, construído com Rust (Axum + SQLx) e React.",
+    "description": "PWA oficial da SAGEP/SEDUC-PA com API em Rust (Axum 0.8 + SQLx 0.8) e 13 migrations PostgreSQL: relógio UTC auditável, cerca eletrônica LGPD sob demanda, autenticação Argon2/CSRF e chancela SHA-256 nos espelhos mensais.",
     "stack": [
       "Rust",
       "Axum",
@@ -122,7 +123,7 @@
     "id": "prosolar-landing",
     "name": "Pró-Solar Engenharia",
     "tagline": "Landing page de alta conversão com simulador solar fotovoltaico em tempo real",
-    "description": "Plataforma web moderna para apresentação de projetos de energia solar, dimensionamento instantâneo de sistemas fotovoltaicos e captação qualificada para perfis residenciais, comerciais e industriais.",
+    "description": "Aplicação SSR em TanStack Start, React 19 e Tailwind CSS v4 com simulador solar financeiro (potência em kWp, quantidade de painéis, payback e economia estimada em 25 anos), gráficos Recharts e integração direta ao WhatsApp.",
     "stack": [
       "React",
       "TypeScript",
