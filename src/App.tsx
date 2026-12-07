@@ -9,6 +9,7 @@ import { TechMarquee } from './components/TechMarquee';
 import { ProjectsSection } from './components/ProjectsSection';
 import { GithubMetricsSection } from './components/GithubMetricsSection';
 import { AboutStack } from './components/AboutStack';
+import { CertificatesSection } from './components/CertificatesSection';
 import { Footer } from './components/Footer';
 import { LivePreviewModal } from './components/LivePreviewModal';
 
@@ -41,6 +42,8 @@ export function App() {
           <GithubMetricsSection />
 
           <AboutStack />
+
+          <CertificatesSection />
         </main>
 
         <Footer />

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Award,
   Briefcase,
   Calendar,
   Check,
@@ -15,11 +14,9 @@ import {
   MapPin,
   Network,
   Server,
-  ShieldCheck,
 } from 'lucide-react';
-import { CERTIFICATES, EDUCATION, EXPERIENCE, PROFILE } from '../data/profile';
+import { EDUCATION, EXPERIENCE, PROFILE } from '../data/profile';
 import { calculateAge, formatDurationSince } from '../utils/dateUtils';
-import { DioCertificatesCatalog } from './DioCertificatesCatalog';
 
 const SKILL_AREAS = [
   {
@@ -84,12 +81,6 @@ const SKILL_AREAS = [
     ],
   },
 ];
-
-function getCertificateIcon(category: (typeof CERTIFICATES)[number]['category']) {
-  if (category === 'Dados & IA') return Database;
-  if (category === 'Segurança & Redes') return ShieldCheck;
-  return Network;
-}
 
 export function AboutStack() {
   const [copied, setCopied] = useState(false);
@@ -324,85 +315,6 @@ export function AboutStack() {
               ))}
             </div>
           </motion.div>
-
-          {/* Licenças e Certificados */}
-          <div id="certificados" className="lg:col-span-12">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3 pt-2">
-              <div>
-                <span className="font-mono text-xs font-semibold tracking-widest text-[#00E599] uppercase">
-                  Credenciais Verificadas
-                </span>
-                <h3 className="mt-1 font-display text-2xl font-bold text-white">
-                  Licenças e Certificados
-                </h3>
-              </div>
-              <a
-                href={`${PROFILE.linkedinUrl}details/certifications/`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-slate-300 transition-colors hover:text-[#00E599]"
-              >
-                <Award className="h-4 w-4 text-[#00E599]" />
-                <span>Ver credenciais no LinkedIn</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {CERTIFICATES.map((cert, index) => {
-                const CertIcon = getCertificateIcon(cert.category);
-                return (
-                  <motion.article
-                    key={cert.id}
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-60px' }}
-                    transition={{ duration: 0.45, delay: index * 0.06 }}
-                    className="group flex flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#0D1425]/90 p-5 transition-colors hover:border-[#00E599]/35"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#00E599]/25 bg-[#00E599]/10 text-[#00E599]">
-                          <CertIcon className="h-4 w-4" />
-                        </span>
-                        <span className="rounded-md border border-slate-700/70 bg-slate-900 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-200">
-                          {cert.issuer}
-                        </span>
-                      </div>
-
-                      <h4 className="mt-4 font-display text-base font-bold text-white transition-colors group-hover:text-[#00E599]">
-                        {cert.title}
-                      </h4>
-                      <p className="mt-1 font-mono text-xs text-slate-400">{cert.issued}</p>
-
-                      {cert.credentialId && (
-                        <p className="mt-2 font-mono text-[11px] text-slate-300">
-                          Credencial: <span className="text-[#00E599]">{cert.credentialId}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                      <span className="font-mono text-[11px] text-slate-400">
-                        {cert.category}
-                      </span>
-                      <a
-                        href={cert.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#00E599] transition-colors hover:text-[#6EE7B7]"
-                      >
-                        <span>Ver credencial</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    </div>
-                  </motion.article>
-                );
-              })}
-            </div>
-
-            <DioCertificatesCatalog />
-          </div>
 
           {/* Competências & Habilidades (4 x 3 cols = 12 cols) */}
           <div className="lg:col-span-12 pt-2">

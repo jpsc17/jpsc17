@@ -80,7 +80,7 @@ export function Navbar() {
             </a>
             <a
               href="#certificados"
-              className="hidden rounded-xl px-3 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white md:inline-block"
+              className="rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white sm:px-3 sm:text-sm"
             >
               Certificados
             </a>
