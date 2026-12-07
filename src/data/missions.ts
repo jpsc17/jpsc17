@@ -55,8 +55,8 @@ export const MISSIONS: MissionItem[] = [
     stack: ['React', 'TypeScript', 'Python', 'Flask', 'SQLAlchemy', 'PostgreSQL'],
     delivery:
       'Aplicação comercial completa em produção com fluxos separados para cliente final, cozinha e gerência.',
-    actionLabel: 'Abrir preview ao vivo',
-    projectId: 'raizes-delivery',
+    actionLabel: 'Ver projeto na vitrine',
+    href: '#projetos',
   },
   {
     id: 'missao-03',
@@ -75,8 +75,8 @@ export const MISSIONS: MissionItem[] = [
     stack: ['Next.js', 'TypeScript', 'Python', 'Pandas', 'PostgreSQL', 'PLpgSQL'],
     delivery:
       'Painel analítico publicado na Vercel com pipeline reproduzível em Python e PostgreSQL/PLpgSQL.',
-    actionLabel: 'Abrir preview ao vivo',
-    projectId: 'sistema-seduc',
+    actionLabel: 'Ver projeto na vitrine',
+    href: '#projetos',
   },
   {
     id: 'missao-04',
