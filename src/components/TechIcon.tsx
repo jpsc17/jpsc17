@@ -57,6 +57,9 @@ const SIMPLE_ICON_MAP: Record<string, { slug: string; color: string }> = {
   'GitHub Pages': { slug: 'githubpages', color: 'FFFFFF' },
   Vercel: { slug: 'vercel', color: 'FFFFFF' },
   Cisco: { slug: 'cisco', color: '1BA0D7' },
+  Canva: { slug: 'canva', color: '00C4CC' },
+  'Google Sheets': { slug: 'googlesheets', color: '34A853' },
+  'Google Drive': { slug: 'googledrive', color: '4285F4' },
 };
 
 const FALLBACK_ICON_MAP: Record<string, typeof Code2> = {
@@ -68,6 +71,8 @@ const FALLBACK_ICON_MAP: Record<string, typeof Code2> = {
   CSS3: Palette,
   Zod: ShieldCheck,
   Recharts: BarChart3,
+  'AI Skills': Workflow,
+  MCP: Network,
   Outras: Code2,
 };
 

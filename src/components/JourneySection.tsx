@@ -240,7 +240,7 @@ export function JourneySection({ onPreviewProjectById }: JourneySectionProps) {
             })}
           </div>
 
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 lg:sticky lg:top-24">
             <div className="rounded-2xl border border-slate-800/90 bg-[#0D1425]/90 p-7">
               <AnimatePresence mode="wait">
                 <motion.div

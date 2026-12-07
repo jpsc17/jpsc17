@@ -101,6 +101,37 @@ export const MISSIONS: MissionItem[] = [
   {
     id: 'missao-05',
     code: 'MISSÃO 05',
+    title: 'Presença Digital & IA · Pró-Solar & Resmart',
+    shortTitle: 'Sites, Marketing & Design via Skill + MCP',
+    status: 'EM OPERAÇÃO',
+    period: '2026 · Atual',
+    objective:
+      'Estruturar a presença digital, a captação comercial e a operação contínua de marketing da Pró-Solar Engenharia e da Resmart Construtora, eliminando gargalos manuais na produção de peças visuais e páginas de conversão.',
+    architecture: [
+      'Portais em produção com TanStack Start, React, TypeScript e Tailwind CSS: simulador solar fotovoltaico em tempo real (kWp, painéis, payback e economia em 25 anos) na Pró-Solar e vitrine institucional de engenharia/COP-30 na Resmart Construtora.',
+      'Skill customizada de marca e conteúdo (prosolar-brand-and-content) conectada via servidores MCP ao Canva (projeto mestre e Brand Kit), Google Sheets (pautas, identidade, assets e auditoria) e Google Drive (acervo real de fotos de obras e entregas).',
+      'Pipeline padronizado de 18 etapas com validação visual obrigatória em duas camadas (checklist eliminatório de 13 critérios de marca + score estético ponderado com corte mínimo 85/100 sobre a imagem renderizada) e aprovação humana antes da publicação.',
+    ],
+    stack: [
+      'React',
+      'TypeScript',
+      'TanStack Start',
+      'Tailwind CSS',
+      'AI Skills',
+      'MCP',
+      'Canva',
+      'Google Sheets',
+      'Google Drive',
+    ],
+    delivery:
+      'Dois portais comerciais publicados em produção somados a uma linha de produção contínua de criativos e gestão de marketing automatizada via Skill + MCP.',
+    actionLabel: 'Abrir preview da Pró-Solar',
+    projectId: 'prosolar-landing',
+    repoUrl: 'https://github.com/jpsc17/prosolar-landing',
+  },
+  {
+    id: 'missao-06',
+    code: 'MISSÃO 06',
     title: 'Governança & IA · SYNAPSE AI',
     shortTitle: 'Descoberta Explicável & Data Bridge',
     status: 'DESAFIO ATUAL',
