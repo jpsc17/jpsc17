@@ -5,7 +5,6 @@ import type { Project } from './types/project';
 import { AmbientBackground } from './components/AmbientBackground';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { TechMarquee } from './components/TechMarquee';
 import { ProjectsSection } from './components/ProjectsSection';
 import { GithubMetricsSection } from './components/GithubMetricsSection';
 import { AboutStack } from './components/AboutStack';
@@ -19,8 +18,6 @@ const projects = projectsData as Project[];
 export function App() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
 
-  const liveProjectsCount = projects.filter((project) => Boolean(project.liveUrl)).length;
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative flex min-h-screen flex-col bg-[#060A14] text-slate-50">
@@ -28,12 +25,7 @@ export function App() {
         <Navbar />
 
         <main className="w-full max-w-full flex-1 overflow-x-hidden">
-          <Hero
-            totalProjects={projects.length}
-            liveProjectsCount={liveProjectsCount}
-          />
-
-          <TechMarquee />
+          <Hero />
 
           <AboutStack />
 

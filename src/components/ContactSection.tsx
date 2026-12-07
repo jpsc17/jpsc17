@@ -27,27 +27,16 @@ export function ContactSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-2xl border border-[#00E599]/25 bg-gradient-to-br from-[#0D1425] via-[#0B1622] to-[#081A18] p-7 sm:p-10"
+          className="rounded-2xl border border-slate-800/90 bg-[#0D1425]/90 p-7 sm:p-10"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-14 -top-14 h-56 w-56 rounded-full bg-[#00E599]/10 blur-3xl"
-          />
-
-          <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#00E599]/30 bg-[#00E599]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#00E599]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#00E599] animate-pulse" />
-                <span>Disponível para oportunidades Full-Stack</span>
-              </div>
-
-              <h2 className="mt-5 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Conecte-se comigo
+              <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                Contato
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                Acompanhe minha trajetória profissional no LinkedIn, explore meus repositórios no
-                GitHub ou entre em contato direto por e-mail para projetos, estágios e vagas em
-                desenvolvimento.
+                Aberto a conversas sobre desenvolvimento back-end, projetos full-stack e vagas de
+                TI. Respondo mais rápido por e-mail ou LinkedIn.
               </p>
             </div>
 
@@ -55,7 +44,7 @@ export function ContactSection() {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="flex w-full items-center justify-between rounded-xl border border-slate-700/80 bg-[#060A14]/90 px-4 py-3 text-left transition-all hover:border-[#00E599]/50 cursor-pointer"
+                className="flex w-full items-center justify-between rounded-xl border border-slate-700/80 bg-[#060A14]/90 px-4 py-3 text-left transition-colors hover:border-[#00E599]/50 cursor-pointer"
               >
                 <div className="min-w-0">
                   <span className="block font-mono text-[10px] tracking-wider text-slate-400 uppercase">

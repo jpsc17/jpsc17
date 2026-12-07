@@ -95,15 +95,11 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <span className="font-mono text-xs font-semibold tracking-widest text-[#00E599] uppercase">
-              Vitrine Interativa
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Projetos em Produção
+            <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Projetos
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-              Clique na capa ou em <strong className="font-semibold text-slate-200">Preview ao vivo</strong>{' '}
-              para inspecionar cada interface em Desktop, Tablet e Mobile sem sair da página.
+              Clique na capa para testar a interface em Desktop, Tablet ou Mobile.
             </p>
           </div>
 
@@ -216,7 +212,7 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
                   ) : (
                     <>
                       <ChevronDown className="h-4 w-4" />
-                      <span>Ver todos os projetos ({filteredProjects.length})</span>
+                      <span>{`Ver todos os projetos (${filteredProjects.length})`}</span>
                     </>
                   )}
                 </button>

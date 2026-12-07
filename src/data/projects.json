@@ -20,6 +20,7 @@
     "liveUrl": "https://synapse-ai-six-puce.vercel.app",
     "allowIframe": false,
     "featured": true,
+    "thumbnail": "/previews/synapse-ai.webp",
     "isPrivate": false,
     "iframeBlockedReason": "Esta aplicação define X-Frame-Options: DENY por segurança e deve ser aberta diretamente em uma nova aba."
   },
@@ -44,6 +45,8 @@
     "liveUrl": "https://ra-zes-delivery-app.vercel.app",
     "allowIframe": true,
     "featured": true,
+    "thumbnail": "/previews/raizes-delivery.webp",
+    "disableCoverIframe": true,
     "isPrivate": true
   },
   {
@@ -66,6 +69,8 @@
     "liveUrl": "https://sistema-designa-oes.vercel.app",
     "allowIframe": true,
     "featured": true,
+    "thumbnail": "/previews/seduc-designacoes.webp",
+    "disableCoverIframe": true,
     "isPrivate": true
   },
   {
@@ -133,6 +138,8 @@
     "liveUrl": "https://prosolar-landing.vercel.app",
     "allowIframe": true,
     "featured": true,
+    "thumbnail": "/previews/prosolar.webp",
+    "disableCoverIframe": true,
     "isPrivate": false
   },
   {

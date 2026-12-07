@@ -48,11 +48,11 @@ const CATEGORIES: CategoryFilter[] = [
 const INITIAL_VISIBLE_COUNT = 6;
 
 const NETWORK_SECURITY_PATTERN =
-  /\b(cisco|network|security|redes|segurança|troubleshooting)\b/i;
+  /\b(cisco|network|security|redes|segurança)\b/i;
 const NODE_MOBILE_PATTERN =
-  /\bnode(?:\.js)?\b|\bnpm\b|mobile|meutudo|commonjs|ecmascript|mario kart|shopee/i;
+  /\b(node(\.js)?|npm|mobile|meutudo|commonjs|ecmascript|mario kart|shopee)\b/i;
 const DATA_AI_EXCEL_PATTERN =
-  /excel|\bia\b|\bai\b|intelig[eê]ncia artificial|prompts?|dados|dashboard|copilot|\bsql\b|power query|\betl\b|reclame aqui|imposto de renda|investimentos/i;
+  /\b(excel|ia|ai|inteligência artificial|dados|dashboards?|copilot|sql|power query|etl|reclame aqui|imposto de renda|investimentos|prompts?)\b/i;
 
 function categorizeCertificate(titulo: string): CertificateCategory {
   if (NETWORK_SECURITY_PATTERN.test(titulo)) {
@@ -202,15 +202,11 @@ export function CertificatesSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <span className="font-mono text-xs font-semibold tracking-widest text-[#00E599] uppercase">
-              Formação Contínua
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Certificados
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-              Credenciais verificadas da Cisco e DIO em redes, dados, inteligência artificial e
-              desenvolvimento. Clique em qualquer certificado para ampliar.
+              Clique em um certificado para ampliar ou validar a credencial.
             </p>
           </div>
 
@@ -359,7 +355,7 @@ export function CertificatesSection() {
               ) : (
                 <>
                   <ChevronDown className="h-4 w-4" />
-                  <span>Ver todos ({filteredCertificates.length})</span>
+                  <span>{`Ver todos (${filteredCertificates.length})`}</span>
                 </>
               )}
             </button>

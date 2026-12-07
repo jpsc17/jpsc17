@@ -19,7 +19,7 @@ export const PROFILE = {
     formatted: '17/06/2005',
   },
   location: 'Belém, Pará, Brasil',
-  email: 'Jppsc2005@gmail.com',
+  email: 'jppsc2005@gmail.com',
   githubUrl: 'https://github.com/jpsc17',
   linkedinUrl: 'https://www.linkedin.com/in/jo%C3%A3o-paulo-gomes-03036a308/',
   bio: [
@@ -27,8 +27,6 @@ export const PROFILE = {
     'Tenho foco em desenvolvimento back-end com Node.js, Express.js e SQLite, além de conhecimentos sólidos em front-end moderno, banco de dados SQL e redes de computadores.',
     'Busco consolidar minha atuação como desenvolvedor Full Stack, criando soluções completas, eficientes e alinhadas às necessidades reais dos usuários.',
   ],
-  quote:
-    'Excelência em engenharia não é sobre escrever mais código — é sobre resolver os problemas certos, da forma certa, no momento certo.',
 } as const;
 
 export const EXPERIENCE = {

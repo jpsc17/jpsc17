@@ -7,7 +7,7 @@ export function Footer() {
         <div className="text-center sm:text-left">
           <p className="font-display text-sm font-bold text-slate-100">João Paulo Gomes</p>
           <p className="mt-1 font-mono text-xs text-slate-400">
-            Engenheiro de Software · Full-Stack &amp; Inteligência de Dados
+            Desenvolvedor Full-Stack &amp; Dados
           </p>
         </div>
 
@@ -31,7 +31,7 @@ export function Footer() {
             <Linkedin className="h-4 w-4" />
           </a>
           <a
-            href="mailto:Jppsc2005@gmail.com"
+            href="mailto:jppsc2005@gmail.com"
             aria-label="E-mail"
             className="rounded-xl border border-slate-800 bg-[#0D1425] p-2.5 text-slate-400 transition-colors hover:border-slate-700 hover:text-[#00E599]"
           >

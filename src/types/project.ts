@@ -12,6 +12,7 @@ export interface Project {
   allowIframe: boolean;
   featured: boolean;
   thumbnail?: string;
+  disableCoverIframe?: boolean;
   isPrivate?: boolean;
   iframeBlockedReason?: string;
 }

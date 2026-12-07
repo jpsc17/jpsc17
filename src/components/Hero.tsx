@@ -1,46 +1,32 @@
 import { motion } from 'framer-motion';
 import { ArrowDownRight, Github, Linkedin, Mail } from 'lucide-react';
 import { PROFILE } from '../data/profile';
-import { calculateAge } from '../utils/dateUtils';
-
-interface HeroProps {
-  totalProjects: number;
-  liveProjectsCount: number;
-}
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
-  const age = calculateAge(
-    PROFILE.birthDate.year,
-    PROFILE.birthDate.month,
-    PROFILE.birthDate.day,
-  );
-
+export function Hero() {
   return (
     <section id="inicio" className="relative z-10 scroll-mt-24 py-20 sm:py-28 lg:py-36">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <motion.div
+        <motion.p
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
-          className="mb-6 flex flex-wrap items-center gap-3 font-mono text-xs tracking-wider text-slate-400 uppercase"
+          className="mb-5 flex items-center gap-2.5 font-mono text-xs text-slate-400"
         >
-          <span className="inline-flex h-2 w-2 rounded-full bg-[#00E599] shadow-[0_0_12px_#00E599]" />
-          <span>
-            {PROFILE.name} · {age} anos · Estudante de ADS &amp; Estagiário TI (SEDUC-PA)
-          </span>
-        </motion.div>
+          <span className="inline-flex h-2 w-2 rounded-full bg-[#00E599]" />
+          <span>João Paulo Gomes · Belém, PA</span>
+        </motion.p>
 
         <motion.h1
           initial={{ opacity: 0, y: 26 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.08, ease: EASE_OUT_EXPO }}
-          className="max-w-5xl font-display text-[2.45rem] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.5rem]"
+          className="max-w-5xl font-display text-[2.45rem] font-bold leading-[1.06] tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.25rem]"
         >
-          Back-end sólido, dados estruturados e evolução contínua em{' '}
+          Sistemas web e pipelines de dados que rodam em{' '}
           <span className="animate-gradient-text bg-gradient-to-r from-[#00E599] via-[#22D3EE] to-[#00E599] bg-clip-text text-transparent">
-            Full-Stack
+            produção
           </span>
           .
         </motion.h1>
@@ -51,13 +37,9 @@ export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
           transition={{ duration: 0.7, delay: 0.18, ease: EASE_OUT_EXPO }}
           className="mt-7 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg"
         >
-          Estudante de Análise e Desenvolvimento de Sistemas (UNAMA) e estagiário de TI na
-          SEDUC-PA atuando com extração, organização e automação de dados. Foco em Node.js,
-          Express.js, SQLite, SQL e redes — explore{' '}
-          <strong className="font-semibold text-white">{liveProjectsCount} aplicações</strong>{' '}
-          ao vivo diretamente nesta página entre os{' '}
-          <strong className="font-semibold text-white">{totalProjects} projetos</strong> da
-          vitrine.
+          Estudante de Análise e Desenvolvimento de Sistemas na UNAMA e estagiário de TI na
+          SEDUC-PA. Trabalho no dia a dia com Node.js, Python, TypeScript e SQL construindo
+          sistemas internos, painéis analíticos e automações.
         </motion.p>
 
         <motion.div
@@ -68,7 +50,7 @@ export function Hero({ totalProjects, liveProjectsCount }: HeroProps) {
         >
           <a
             href="#projetos"
-            className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-xl bg-[#00E599] px-6 py-3.5 text-sm font-bold text-[#04120C] shadow-[0_0_32px_rgba(0,229,153,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#19F0A6] hover:shadow-[0_0_40px_rgba(0,229,153,0.38)] focus:outline-none focus:ring-2 focus:ring-[#00E599] focus:ring-offset-2 focus:ring-offset-[#060A14]"
+            className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-xl bg-[#00E599] px-6 py-3.5 text-sm font-bold text-[#04120C] shadow-[0_0_24px_rgba(0,229,153,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#19F0A6] focus:outline-none focus:ring-2 focus:ring-[#00E599] focus:ring-offset-2 focus:ring-offset-[#060A14]"
           >
             <span>Explorar vitrine ao vivo</span>
             <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />

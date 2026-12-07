@@ -2,13 +2,13 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowUpRight,
-  Award,
   Github,
   Lock,
   MonitorPlay,
 } from 'lucide-react';
 import seducLogo from '../assets/institutions/seduc-pa.png';
 import type { Project, ProjectCategory } from '../types/project';
+import { resolvePublicAsset } from '../utils/assetUrl';
 import { TechIcon } from './TechIcon';
 
 interface ProjectCardProps {
@@ -128,10 +128,19 @@ function ProjectCover({
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.28);
   const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [thumbError, setThumbError] = useState(false);
 
-  const hasThumbnail = Boolean(project.thumbnail);
-  const hasLiveIframe = !hasThumbnail && Boolean(project.liveUrl) && project.allowIframe;
+  const hasThumbnail = Boolean(project.thumbnail) && !thumbError;
+  const hasLiveIframe =
+    !project.thumbnail &&
+    !project.disableCoverIframe &&
+    Boolean(project.liveUrl) &&
+    project.allowIframe;
   const hasLiveUrl = Boolean(project.liveUrl);
+
+  useEffect(() => {
+    setThumbError(false);
+  }, [project.thumbnail]);
 
   useEffect(() => {
     if (!hasLiveIframe) return;
@@ -164,10 +173,11 @@ function ProjectCover({
     >
       {hasThumbnail && project.thumbnail ? (
         <img
-          src={project.thumbnail}
+          src={resolvePublicAsset(project.thumbnail)}
           alt={`Preview de ${project.name}`}
           loading="lazy"
           decoding="async"
+          onError={() => setThumbError(true)}
           className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
       ) : hasLiveIframe ? (
@@ -307,16 +317,9 @@ export function ProjectCard({ project, onPreview, index }: ProjectCardProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            {project.featured && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-slate-700/70 bg-slate-900/80 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-300">
-                <Award className="h-3 w-3 text-[#00E599]" />
-                Destaque
-              </span>
-            )}
-
             {hasLiveUrl ? (
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#00E599] animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#00E599]" />
                 Ao vivo
               </span>
             ) : (

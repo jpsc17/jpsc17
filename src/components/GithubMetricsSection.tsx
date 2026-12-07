@@ -198,20 +198,11 @@ export function GithubMetricsSection() {
       className="relative z-10 scroll-mt-24 border-t border-slate-800/80 bg-[#070B16]/80 py-20 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Stack & Competências */}
+        {/* Habilidades */}
         <div>
-          <div className="max-w-2xl">
-            <span className="font-mono text-xs font-semibold tracking-widest text-[#00E599] uppercase">
-              Stack &amp; Competências
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Habilidades Técnicas
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-400 sm:text-base">
-              Competências declaradas conectadas diretamente à entrega real e à telemetria de
-              código no GitHub.
-            </p>
-          </div>
+          <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Habilidades
+          </h2>
 
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {SKILL_AREAS.map((area, index) => {
@@ -253,20 +244,15 @@ export function GithubMetricsSection() {
           </div>
         </div>
 
-        {/* Telemetria de Código (GitHub) */}
+        {/* GitHub */}
         <div id="github" className="mt-16 scroll-mt-24 border-t border-slate-800/70 pt-14">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <span className="font-mono text-xs font-semibold tracking-widest text-[#00E599] uppercase">
-                Telemetria de Código
-              </span>
-              <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Atividade &amp; Métricas do GitHub
-              </h3>
+              <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                GitHub
+              </h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-                Consolidado real da conta{' '}
-                <span className="font-mono text-slate-200">@{stats.username}</span>{' '}
-                considerando repositórios públicos e privados de 2024 a 2026.
+                {`Consolidado da conta @${stats.username} em repositórios públicos e privados de 2024 a 2026.`}
               </p>
             </div>
 
@@ -277,7 +263,7 @@ export function GithubMetricsSection() {
               className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-700/80 bg-[#0D1425] px-4 py-2.5 font-mono text-xs font-semibold text-slate-200 transition-colors hover:border-[#00E599]/45 hover:text-[#00E599] sm:self-auto"
             >
               <Activity className="h-4 w-4 text-[#00E599]" />
-              <span>Ver perfil @{stats.username}</span>
+              <span>{`Ver perfil @${stats.username}`}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -430,7 +416,7 @@ export function GithubMetricsSection() {
                       <span className="truncate font-medium">{lang.name}</span>
                     </span>
                     <span className="shrink-0 font-mono text-[11px] text-slate-400">
-                      {lang.percentage.toFixed(1)}%
+                      {`${lang.percentage.toFixed(1)}%`}
                     </span>
                   </div>
                 ))}

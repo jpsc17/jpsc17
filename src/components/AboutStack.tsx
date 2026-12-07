@@ -1,11 +1,15 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin } from 'lucide-react';
 import seducLogo from '../assets/institutions/seduc-pa.png';
 import unamaLogo from '../assets/institutions/unama.jpg';
 import { EDUCATION, EXPERIENCE, PROFILE } from '../data/profile';
+import { resolvePublicAsset } from '../utils/assetUrl';
 import { calculateAge, formatDurationSince } from '../utils/dateUtils';
 
 export function AboutStack() {
+  const [photoFailed, setPhotoFailed] = useState(false);
+
   const age = calculateAge(
     PROFILE.birthDate.year,
     PROFILE.birthDate.month,
@@ -23,7 +27,7 @@ export function AboutStack() {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-flow-dense grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Sobre Mim (full width card, 2-col internal layout on desktop) */}
+          {/* Sobre */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -31,25 +35,40 @@ export function AboutStack() {
             transition={{ duration: 0.5 }}
             className="rounded-2xl border border-slate-800/90 bg-[#0D1425]/90 p-7 sm:p-9 lg:col-span-12"
           >
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-              <div className="lg:col-span-5">
-                <span className="font-mono text-xs font-semibold tracking-widest text-[#00E599] uppercase">
-                  Sobre Mim
-                </span>
-                <h2 className="mt-2.5 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  {PROFILE.name} — Back-end, Dados &amp; Full-Stack
-                </h2>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Sobre
+            </h2>
 
-                <div className="mt-5 flex flex-wrap gap-2.5">
+            <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center lg:col-span-5 lg:flex-col lg:items-start">
+                <div className="h-32 w-32 shrink-0 overflow-hidden rounded-2xl border border-slate-700/80 bg-[#060A14] sm:h-36 sm:w-36">
+                  {!photoFailed ? (
+                    <img
+                      src={resolvePublicAsset('/foto-perfil.webp')}
+                      alt={PROFILE.name}
+                      loading="lazy"
+                      decoding="async"
+                      onError={() => setPhotoFailed(true)}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div
+                      aria-label={PROFILE.name}
+                      className="flex h-full w-full items-center justify-center bg-[#060A14] font-display text-3xl font-bold tracking-tight text-[#00E599]"
+                    >
+                      JP
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A14] px-3 py-1.5 font-mono text-xs text-slate-200">
                     <Calendar className="h-3.5 w-3.5 text-[#00E599]" />
-                    <span>
-                      {age} anos ({PROFILE.birthDate.formatted})
-                    </span>
+                    <span>{`${age} anos (${PROFILE.birthDate.formatted})`}</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A14] px-3 py-1.5 font-mono text-xs text-slate-200">
                     <MapPin className="h-3.5 w-3.5 text-[#00E599]" />
-                    <span>{PROFILE.location}</span>
+                    <span>Belém, PA</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A14] px-3 py-1.5 font-mono text-xs text-slate-200">
                     <img
@@ -62,16 +81,19 @@ export function AboutStack() {
                     <span>Estagiário TI · SEDUC-PA</span>
                   </span>
                 </div>
-
-                <blockquote className="mt-6 rounded-xl border border-slate-800 bg-[#060A14]/80 p-4 text-sm italic text-slate-300">
-                  “{PROFILE.quote}”
-                </blockquote>
               </div>
 
               <div className="space-y-4 text-sm leading-relaxed text-slate-300 sm:text-base lg:col-span-7">
-                {PROFILE.bio.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
+                <p>
+                  {`Tenho ${age} anos, moro em Belém (PA) e curso Análise e Desenvolvimento de Sistemas na UNAMA. Hoje atuo como estagiário de TI na SAGEP/SEDUC-PA, lidando direto com bases educacionais, auditoria de planilhas, scripts em Python e sistemas internos para a rede estadual.`}
+                </p>
+                <p>
+                  Fora do estágio, desenvolvo aplicações completas do banco de dados à interface
+                  — de plataformas de delivery com impressão automática de pedidos a painéis
+                  públicos com indicadores de quase mil escolas. Meu foco principal está em
+                  back-end com Node.js, Python e PostgreSQL, evoluindo continuamente em
+                  arquitetura Full-Stack.
+                </p>
               </div>
             </div>
           </motion.div>
@@ -97,12 +119,10 @@ export function AboutStack() {
                   />
                 </div>
                 <div>
-                  <span className="font-mono text-[11px] font-semibold tracking-wider text-[#00E599] uppercase">
-                    Experiência Profissional
-                  </span>
                   <h3 className="font-display text-lg font-bold text-white">
                     {EXPERIENCE.role}
                   </h3>
+                  <p className="text-xs font-medium text-slate-400">Experiência</p>
                 </div>
               </div>
               <span className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-emerald-300">
@@ -114,7 +134,7 @@ export function AboutStack() {
               {EXPERIENCE.organization}
             </p>
             <p className="mt-1 font-mono text-xs text-slate-400">
-              {EXPERIENCE.periodLabel} · {internshipDuration} · {EXPERIENCE.location}
+              {`${EXPERIENCE.periodLabel} · ${internshipDuration} · ${EXPERIENCE.location}`}
             </p>
 
             <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-slate-300">
@@ -147,12 +167,10 @@ export function AboutStack() {
                   />
                 </div>
                 <div>
-                  <span className="font-mono text-[11px] font-semibold tracking-wider text-cyan-400 uppercase">
-                    Formação Acadêmica
-                  </span>
                   <h3 className="font-display text-lg font-bold text-white">
                     {EDUCATION.institution}
                   </h3>
+                  <p className="text-xs font-medium text-slate-400">Formação</p>
                 </div>
               </div>
               <span className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300">
@@ -161,7 +179,7 @@ export function AboutStack() {
             </div>
 
             <p className="mt-4 text-sm font-semibold text-slate-100">
-              {EDUCATION.course} · {EDUCATION.area}
+              {`${EDUCATION.course} · ${EDUCATION.area}`}
             </p>
             <p className="mt-1 font-mono text-xs text-slate-400">
               Ensino Superior Tecnólogo
