@@ -77,7 +77,6 @@ export const MISSIONS: MissionItem[] = [
       'Painel analítico publicado na Vercel com pipeline reproduzível em Python e PostgreSQL/PLpgSQL.',
     actionLabel: 'Abrir preview ao vivo',
     projectId: 'sistema-seduc',
-    repoUrl: 'https://github.com/jpsc17/Sistema-seduc',
   },
   {
     id: 'missao-04',

@@ -67,11 +67,9 @@
     ],
     "category": "Full-Stack",
     "repoUrl": "",
-    "liveUrl": "https://sistema-designa-oes.vercel.app",
-    "allowIframe": true,
+    "liveUrl": "",
+    "allowIframe": false,
     "featured": true,
-    "thumbnail": "/previews/seduc-designacoes.webp",
-    "disableCoverIframe": true,
     "isPrivate": true
   },
   {
@@ -90,11 +88,11 @@
       "Python"
     ],
     "category": "Full-Stack",
-    "repoUrl": "https://github.com/jpsc17/Sistema-seduc",
+    "repoUrl": "",
     "liveUrl": "https://sistema-seduc-psi.vercel.app",
     "allowIframe": true,
     "featured": true,
-    "isPrivate": false
+    "isPrivate": true
   },
   {
     "id": "ponto-sagep-seduc",
