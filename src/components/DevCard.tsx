@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useGithubStats } from '../context/GithubStatsContext';
 import certificadosData from '../data/certificados.json';
 import { EXPERIENCE, PROFILE } from '../data/profile';
@@ -103,7 +103,7 @@ export function DevCard() {
   const rightStats = [
     { value: String(stats.summary.totalCommits), code: 'CMT', title: 'Commits históricos' },
     { value: String(stats.summary.totalRepos), code: 'REP', title: 'Repositórios no GitHub' },
-    { value: '2026', code: 'ADS', title: 'Formação UNAMA' },
+    { value: '2027', code: 'ADS', title: 'Formação UNAMA' },
   ];
 
   const transformStyle = canTilt
@@ -282,13 +282,23 @@ export function DevCard() {
               ))}
             </div>
 
-            <div className="mt-3.5 text-center">
+            <div className="mt-3.5 flex items-center justify-between gap-2">
               <a
                 href="#metricas"
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#2DD4BF] transition-colors hover:text-[#5EEAD4]"
+                className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#2DD4BF] transition-colors hover:text-[#5EEAD4]"
               >
                 <span>Ver métricas no GitHub</span>
                 <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+
+              <a
+                href={resolvePublicAsset('/curriculo.pdf')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-mono text-xs font-medium text-slate-300 transition-colors hover:text-white"
+              >
+                <span>Currículo PDF</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
           </div>

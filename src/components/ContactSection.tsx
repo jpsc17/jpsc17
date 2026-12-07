@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Copy, ExternalLink, Github, Linkedin, Mail } from 'lucide-react';
+import { Check, Copy, ExternalLink, FileText, Github, Linkedin, Mail } from 'lucide-react';
 import { PROFILE } from '../data/profile';
+import { resolvePublicAsset } from '../utils/assetUrl';
 
 export function ContactSection() {
   const [copied, setCopied] = useState(false);
@@ -59,7 +60,7 @@ export function ContactSection() {
                 </span>
               </button>
 
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <a
                   href={PROFILE.linkedinUrl}
                   target="_blank"
@@ -88,6 +89,17 @@ export function ContactSection() {
                 >
                   <Mail className="h-4 w-4 shrink-0" />
                   <span>E-mail</span>
+                </a>
+
+                <a
+                  href={resolvePublicAsset('/curriculo.pdf')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-3 text-xs font-bold text-slate-200 transition-colors hover:border-[#2DD4BF]/50 hover:bg-slate-800 hover:text-white"
+                >
+                  <FileText className="h-4 w-4 shrink-0" />
+                  <span>Currículo PDF</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
                 </a>
               </div>
             </div>

@@ -47,7 +47,7 @@ export const EDUCATION = {
   institution: 'UNAMA — Universidade da Amazônia',
   course: 'Análise e Desenvolvimento de Sistemas',
   area: 'Tecnologia da Informação',
-  period: '2024 – 2026',
+  period: '2024 – 2027',
   focus: [
     'Desenvolvimento Back-end & Arquitetura Web',
     'Modelagem de Dados & SQL',
