@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { Check, Copy, Github, Linkedin } from 'lucide-react';
 import { PROFILE } from '../data/profile';
+import { resolvePublicAsset } from '../utils/assetUrl';
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -51,9 +52,11 @@ export function Navbar() {
             href="#inicio"
             className="group inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-slate-100"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#00E599]/35 bg-[#00E599]/10 font-mono text-xs font-bold text-[#00E599] transition-transform duration-300 group-hover:scale-105 group-hover:bg-[#00E599]/20">
-              JP
-            </span>
+            <img
+              src={resolvePublicAsset('/logo-jp.png')}
+              alt="Logo João Paulo Gomes"
+              className="h-9 w-9 object-contain transition-transform duration-300 group-hover:scale-105"
+            />
             <span className="hidden font-display text-base tracking-tight sm:inline">
               João Paulo
             </span>

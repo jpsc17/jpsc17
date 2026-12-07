@@ -148,7 +148,14 @@ export function DevCard() {
 
           {/* 1. Cabeçalho da Ficha */}
           <div className="relative z-10 flex items-center justify-between border-b border-slate-700/50 px-4 py-2.5 font-mono text-[10px] tracking-[0.12em]">
-            <span className="text-slate-400">PERFIL // OPERADOR</span>
+            <span className="inline-flex items-center gap-2 text-slate-400">
+              <img
+                src={resolvePublicAsset('/logo-jp.png')}
+                alt="Logo João Paulo Gomes"
+                className="h-5 w-5 object-contain"
+              />
+              <span>PERFIL // OPERADOR</span>
+            </span>
             <span className="font-semibold text-[#2DD4BF]">{`LVL ${age} · FULL-STACK`}</span>
           </div>
 
@@ -222,13 +229,8 @@ export function DevCard() {
           <div className="relative z-10 px-5 pb-3">
             <div className="h-px w-full bg-gradient-to-r from-transparent via-slate-700/70 to-transparent" />
 
-            <div className="relative grid grid-cols-2 gap-x-6 py-3">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-3 left-1/2 top-3 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-slate-700/75 to-transparent"
-              />
-
-              <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-x-6 py-3">
+              <div className="space-y-2 border-r border-white/10 pr-4">
                 {leftStats.map((item) => (
                   <div
                     key={item.code}
