@@ -199,7 +199,7 @@ export function GithubMetricsSection() {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Habilidades */}
-        <div>
+        <div id="habilidades" className="scroll-mt-24">
           <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Habilidades
           </h2>
