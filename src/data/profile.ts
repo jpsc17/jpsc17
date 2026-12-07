@@ -37,9 +37,9 @@ export const EXPERIENCE = {
   startMonth: 7,
   location: 'Belém, Pará, Brasil',
   highlights: [
-    'Extração, organização, auditoria e automação de bases de dados educacionais e financeiras.',
-    'Desenvolvimento de sistemas internos, pipelines em Python/SQL e painéis gerenciais GovTech na SAGEP.',
-    'Suporte à integração entre planilhas, bancos relacionais e aplicações web para tomada de decisão.',
+    'Desenvolvimento dos sistemas Resultados e Bonificação Escolar (pipeline ETL e portal para 972 escolas nas 12 Regiões de Integração do Pará) e Gestão de Designações (vínculos, desvios de lotação e equipes gestoras nos módulos Escolar, DRE e Sede).',
+    'Atuação em estudos técnicos e auditorias estratégicas da rede estadual, incluindo o estudo de complexidade de gestão escolar (2025–2026) e a auditoria de dados do Precatório do FUNDEF.',
+    'Automação de rotinas administrativas e integração entre planilhas corporativas e bancos relacionais PostgreSQL na SAGEP.',
   ],
 } as const;
 
