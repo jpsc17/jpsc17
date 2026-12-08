@@ -122,8 +122,8 @@ export const UI_COPY = {
           date: 'Jun/2026',
           title: 'Apresentação SGEP (SEDUC-PA)',
           summary: 'Painel de Inteligência Educacional com base INEP 2023–2025 e mapa Leaflet.',
-          image: '/events/sgep-badge.webp',
-          imageAlt: 'Brasão técnico SGEP SEDUC-PA',
+          image: '',
+          imageAlt: 'Logo oficial da SEDUC-PA',
         },
         {
           id: 'cop30-belem',
@@ -383,8 +383,8 @@ export const UI_COPY = {
           date: 'Jun/2026',
           title: 'SGEP Presentation (SEDUC-PA)',
           summary: 'Educational Intelligence Dashboard built on 2023–2025 INEP data and Leaflet map.',
-          image: '/events/sgep-badge.webp',
-          imageAlt: 'SGEP SEDUC-PA technical crest',
+          image: '',
+          imageAlt: 'Official SEDUC-PA logo',
         },
         {
           id: 'cop30-belem',
