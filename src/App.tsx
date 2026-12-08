@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import projectsData from './data/projects.json';
 import { GithubStatsProvider } from './context/GithubStatsContext';
+import { LanguageProvider } from './context/LanguageContext';
 import type { Project } from './types/project';
 import { AmbientBackground } from './components/AmbientBackground';
 import { Navbar } from './components/Navbar';
@@ -9,6 +10,7 @@ import { Hero } from './components/Hero';
 import { ProjectsSection } from './components/ProjectsSection';
 import { GithubMetricsSection } from './components/GithubMetricsSection';
 import { AboutStack } from './components/AboutStack';
+import { MilestonesSection } from './components/MilestonesSection';
 import { JourneySection } from './components/JourneySection';
 import { CertificatesSection } from './components/CertificatesSection';
 import { ContactSection } from './components/ContactSection';
@@ -29,38 +31,42 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <GithubStatsProvider>
-        <div className="relative flex min-h-screen flex-col bg-[#060A14] text-slate-50">
-          <AmbientBackground />
-          <Navbar />
+      <LanguageProvider>
+        <GithubStatsProvider>
+          <div className="relative flex min-h-screen flex-col bg-[#060A14] text-slate-50">
+            <AmbientBackground />
+            <Navbar />
 
-          <main className="w-full max-w-full flex-1 overflow-x-hidden">
-            <Hero />
+            <main className="w-full max-w-full flex-1 overflow-x-hidden">
+              <Hero />
 
-            <AboutStack />
+              <AboutStack />
 
-            <JourneySection onPreviewProjectById={handlePreviewProjectById} />
+              <MilestonesSection />
 
-            <ProjectsSection
-              projects={projects}
-              onPreviewProject={(project) => setActiveProject(project)}
+              <JourneySection onPreviewProjectById={handlePreviewProjectById} />
+
+              <ProjectsSection
+                projects={projects}
+                onPreviewProject={(project) => setActiveProject(project)}
+              />
+
+              <GithubMetricsSection />
+
+              <CertificatesSection />
+
+              <ContactSection />
+            </main>
+
+            <Footer />
+
+            <LivePreviewModal
+              project={activeProject}
+              onClose={() => setActiveProject(null)}
             />
-
-            <GithubMetricsSection />
-
-            <CertificatesSection />
-
-            <ContactSection />
-          </main>
-
-          <Footer />
-
-          <LivePreviewModal
-            project={activeProject}
-            onClose={() => setActiveProject(null)}
-          />
-        </div>
-      </GithubStatsProvider>
+          </div>
+        </GithubStatsProvider>
+      </LanguageProvider>
     </MotionConfig>
   );
 }

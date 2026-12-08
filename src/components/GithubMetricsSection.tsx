@@ -17,7 +17,9 @@ import {
   type CalendarDay,
   type GithubStatsData,
 } from '../context/GithubStatsContext';
+import { useLanguage } from '../context/LanguageContext';
 import { PROFILE } from '../data/profile';
+import { UI_COPY } from '../i18n/translations';
 import { formatDatePtBr } from '../utils/dateUtils';
 import { TechIcon } from './TechIcon';
 
@@ -94,7 +96,17 @@ const HEATMAP_COLORS: Record<number, string> = {
   4: 'bg-[#00E599] border-[#6EE7B7]',
 };
 
+const SKILL_LABEL_EN: Record<string, string> = {
+  'Automação ETL': 'ETL Automation',
+  'Redes de Computadores': 'Computer Networks',
+  'Endereçamento IP': 'IP Addressing',
+  'Segurança de Redes': 'Network Security',
+};
+
 export function GithubMetricsSection() {
+  const { lang } = useLanguage();
+  const copy = UI_COPY[lang].metrics;
+
   const { stats, isLive } = useGithubStats();
   const [hoveredMonth, setHoveredMonth] = useState<GithubStatsData['monthly'][number] | null>(
     null
@@ -111,27 +123,27 @@ export function GithubMetricsSection() {
 
   const kpis = [
     {
-      label: 'Commits históricos',
-      value: stats.summary.totalCommits.toLocaleString('pt-BR'),
-      detail: `${latestYearCommits} commits em ${latestYear}`,
+      label: copy.kpis.commitsLabel,
+      value: stats.summary.totalCommits.toLocaleString(lang === 'en' ? 'en-US' : 'pt-BR'),
+      detail: `${latestYearCommits} ${copy.kpis.commitsDetailSuffix} ${latestYear}`,
       icon: GitCommitHorizontal,
     },
     {
-      label: 'Repositórios',
-      value: stats.summary.totalRepos.toLocaleString('pt-BR'),
-      detail: `${stats.summary.publicRepos} públicos · ${stats.summary.privateRepos} privados`,
+      label: copy.kpis.reposLabel,
+      value: stats.summary.totalRepos.toLocaleString(lang === 'en' ? 'en-US' : 'pt-BR'),
+      detail: `${stats.summary.publicRepos} ${copy.kpis.reposPublic} · ${stats.summary.privateRepos} ${copy.kpis.reposPrivate}`,
       icon: FolderGit2,
     },
     {
-      label: 'Contribuições totais',
-      value: stats.summary.totalContributions.toLocaleString('pt-BR'),
-      detail: `${stats.summary.yearContributions} nos últimos 12 meses`,
+      label: copy.kpis.contribsLabel,
+      value: stats.summary.totalContributions.toLocaleString(lang === 'en' ? 'en-US' : 'pt-BR'),
+      detail: `${stats.summary.yearContributions} ${copy.kpis.contribsDetail}`,
       icon: BarChart3,
     },
     {
-      label: 'Maior sequência',
-      value: `${stats.summary.bestStreak} dias`,
-      detail: `Pico de ${stats.summary.peakDay.count} em ${formatDatePtBr(stats.summary.peakDay.date)}`,
+      label: copy.kpis.streakLabel,
+      value: `${stats.summary.bestStreak} ${copy.kpis.streakUnit}`,
+      detail: `${copy.kpis.streakPeakPrefix} ${stats.summary.peakDay.count} ${copy.kpis.streakPeakIn} ${formatDatePtBr(stats.summary.peakDay.date)}`,
       icon: Flame,
     },
   ];
@@ -145,12 +157,13 @@ export function GithubMetricsSection() {
         {/* Habilidades */}
         <div id="habilidades" className="scroll-mt-24">
           <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Habilidades
+            {copy.skillsHeading}
           </h2>
 
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {SKILL_AREAS.map((area, index) => {
               const Icon = area.icon;
+              const areaCopy = copy.skillAreas[index];
               return (
                 <motion.div
                   key={area.title}
@@ -164,11 +177,13 @@ export function GithubMetricsSection() {
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#00E599]/25 bg-[#00E599]/10 text-[#00E599] transition-transform duration-300 group-hover:scale-105">
                       <Icon className="h-4 w-4" />
                     </div>
-                    <h3 className="font-display text-sm font-bold text-white">{area.title}</h3>
+                    <h3 className="font-display text-sm font-bold text-white">
+                      {areaCopy?.title ?? area.title}
+                    </h3>
                   </div>
 
                   <p className="mt-2.5 text-xs leading-relaxed text-slate-400">
-                    {area.description}
+                    {areaCopy?.description ?? area.description}
                   </p>
 
                   <div className="mt-4 flex flex-wrap gap-1.5">
@@ -178,7 +193,7 @@ export function GithubMetricsSection() {
                         className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/60 bg-slate-900/80 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300"
                       >
                         <TechIcon name={item} className="h-3.5 w-3.5 shrink-0" />
-                        <span>{item}</span>
+                        <span>{lang === 'en' ? (SKILL_LABEL_EN[item] ?? item) : item}</span>
                       </span>
                     ))}
                   </div>
@@ -193,10 +208,10 @@ export function GithubMetricsSection() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                GitHub
+                {copy.githubHeading}
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-                {`Consolidado da conta @${stats.username} (${firstYear}–${latestYear}) · Atualizado em ${formatDatePtBr(stats.generatedAt)}${isLive ? ' · Sincronizado ao vivo' : ''}`}
+                {`${copy.consolidatedPrefix} @${stats.username} (${firstYear}–${latestYear}) · ${copy.updatedAt} ${formatDatePtBr(stats.generatedAt)}${isLive ? ` · ${copy.syncedLive}` : ''}`}
               </p>
             </div>
 
@@ -207,7 +222,7 @@ export function GithubMetricsSection() {
               className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-700/80 bg-[#0D1425] px-4 py-2.5 font-mono text-xs font-semibold text-slate-200 transition-colors hover:border-[#00E599]/45 hover:text-[#00E599] sm:self-auto"
             >
               <Activity className="h-4 w-4 text-[#00E599]" />
-              <span>{`Ver perfil @${stats.username}`}</span>
+              <span>{`${copy.viewProfile} @${stats.username}`}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -255,16 +270,16 @@ export function GithubMetricsSection() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-display text-base font-bold text-white">
-                  Contribuições por mês (últimos 12 meses)
+                  {copy.monthlyTitle}
                 </h3>
                 <p className="mt-0.5 font-mono text-xs text-slate-400">
-                  {stats.summary.activeDays12m} dias ativos no período
+                  {`${stats.summary.activeDays12m} ${copy.activeDaysSuffix}`}
                 </p>
               </div>
               <div className="rounded-lg border border-slate-800 bg-[#060A14] px-3 py-1.5 font-mono text-xs text-[#00E599]">
                 {hoveredMonth
                   ? `${hoveredMonth.label}/${hoveredMonth.year}: ${hoveredMonth.count}`
-                  : `Total 12m: ${stats.summary.yearContributions}`}
+                  : `${copy.total12m}: ${stats.summary.yearContributions}`}
               </div>
             </div>
 
@@ -327,10 +342,10 @@ export function GithubMetricsSection() {
           >
             <div>
               <h3 className="font-display text-base font-bold text-white">
-                Linguagens mais utilizadas
+                {copy.languagesTitle}
               </h3>
               <p className="mt-0.5 font-mono text-xs text-slate-400">
-                Distribuição real por volume de código nos repositórios
+                {copy.languagesSubtitle}
               </p>
 
               {/* Segmented Horizontal Bar */}
@@ -369,7 +384,7 @@ export function GithubMetricsSection() {
 
             <div className="border-t border-slate-800/80 pt-5">
               <h4 className="font-mono text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                {`Evolução anual (${firstYear} – ${latestYear})`}
+                {`${copy.yearlyTitle} (${firstYear} – ${latestYear})`}
               </h4>
               <div className="mt-3 space-y-2.5">
                 {stats.yearly.map((y) => {
@@ -409,26 +424,26 @@ export function GithubMetricsSection() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-display text-base font-bold text-white">
-                  Calendário de contribuições (53 semanas)
+                  {copy.calendarTitle}
                 </h3>
                 <p className="mt-0.5 font-mono text-xs text-slate-400">
                   {hoveredDay
                     ? `${formatDatePtBr(hoveredDay.date)} · ${hoveredDay.count} ${
-                        hoveredDay.count === 1 ? 'contribuição' : 'contribuições'
+                        hoveredDay.count === 1 ? copy.contribSingular : copy.contribPlural
                       }`
-                    : 'Passe o cursor sobre qualquer dia para inspecionar o volume exato'}
+                    : copy.calendarHint}
                 </p>
               </div>
 
               <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
-                <span>Menos</span>
+                <span>{copy.less}</span>
                 {[0, 1, 2, 3, 4].map((lvl) => (
                   <span
                     key={lvl}
                     className={`h-3 w-3 rounded-[3px] border ${HEATMAP_COLORS[lvl]}`}
                   />
                 ))}
-                <span>Mais</span>
+                <span>{copy.more}</span>
               </div>
             </div>
 
@@ -440,7 +455,7 @@ export function GithubMetricsSection() {
                       <button
                         key={day.date}
                         type="button"
-                        aria-label={`${formatDatePtBr(day.date)}: ${day.count} contribuições`}
+                        aria-label={`${formatDatePtBr(day.date)}: ${day.count} ${copy.contribPlural}`}
                         onMouseEnter={() => setHoveredDay(day)}
                         onFocus={() => setHoveredDay(day)}
                         onMouseLeave={() => setHoveredDay(null)}

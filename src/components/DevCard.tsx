@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useGithubStats } from '../context/GithubStatsContext';
+import { useLanguage } from '../context/LanguageContext';
 import certificadosData from '../data/certificados.json';
 import { EXPERIENCE, PROFILE } from '../data/profile';
 import projectsData from '../data/projects.json';
+import { UI_COPY } from '../i18n/translations';
 import { resolvePublicAsset } from '../utils/assetUrl';
 import { calculateAge } from '../utils/dateUtils';
 import { TechIcon } from './TechIcon';
@@ -11,17 +13,24 @@ import { TechIcon } from './TechIcon';
 const CORE_STACK = ['TypeScript', 'Node.js', 'Python', 'PostgreSQL', 'React', 'Next.js'];
 const MAX_TILT_DEG = 6;
 
-function formatExperienceYears(startYear: number, startMonth: number): string {
+function formatExperienceYears(
+  startYear: number,
+  startMonth: number,
+  yearsSuffix: string,
+): string {
   const now = new Date();
   const totalMonths = Math.max(
     1,
     (now.getFullYear() - startYear) * 12 + (now.getMonth() + 1 - startMonth) + 1,
   );
   const years = totalMonths / 12;
-  return `${years.toFixed(1)}A`;
+  return `${years.toFixed(1)}${yearsSuffix}`;
 }
 
 export function DevCard() {
+  const { lang } = useLanguage();
+  const copy = UI_COPY[lang].devCard;
+
   const cardRef = useRef<HTMLDivElement>(null);
   const { stats } = useGithubStats();
 
@@ -92,18 +101,22 @@ export function DevCard() {
   );
   const totalProjects = projectsData.length;
   const totalCertificates = certificadosData.length;
-  const expLabel = formatExperienceYears(EXPERIENCE.startYear, EXPERIENCE.startMonth);
+  const expLabel = formatExperienceYears(
+    EXPERIENCE.startYear,
+    EXPERIENCE.startMonth,
+    copy.yearsSuffix,
+  );
 
   const leftStats = [
-    { value: String(totalProjects), code: 'PRJ', title: 'Projetos em produção' },
-    { value: String(totalCertificates), code: 'CRT', title: 'Certificados verificados' },
-    { value: expLabel, code: 'EXP', title: 'Experiência na SEDUC-PA' },
+    { value: String(totalProjects), code: 'PRJ', title: copy.statTitles.PRJ },
+    { value: String(totalCertificates), code: 'CRT', title: copy.statTitles.CRT },
+    { value: expLabel, code: 'EXP', title: copy.statTitles.EXP },
   ];
 
   const rightStats = [
-    { value: String(stats.summary.totalCommits), code: 'CMT', title: 'Commits históricos' },
-    { value: String(stats.summary.totalRepos), code: 'REP', title: 'Repositórios no GitHub' },
-    { value: '2027', code: 'ADS', title: 'Formação UNAMA' },
+    { value: String(stats.summary.totalCommits), code: 'CMT', title: copy.statTitles.CMT },
+    { value: String(stats.summary.totalRepos), code: 'REP', title: copy.statTitles.REP },
+    { value: '2027', code: 'ADS', title: copy.statTitles.ADS },
   ];
 
   const transformStyle = canTilt
@@ -154,9 +167,9 @@ export function DevCard() {
                 alt="Logo João Paulo Gomes"
                 className="h-5 w-5 object-contain"
               />
-              <span>PERFIL // OPERADOR</span>
+              <span>{copy.headerTag}</span>
             </span>
-            <span className="font-semibold text-[#2DD4BF]">{`LVL ${age} · FULL-STACK`}</span>
+            <span className="font-semibold text-[#2DD4BF]">{`${copy.ageUnit} ${age} · ${copy.roleTag}`}</span>
           </div>
 
           {/* 2. Frame dedicado para a Foto (sem névoa escura sobre o rosto) */}
@@ -206,10 +219,10 @@ export function DevCard() {
 
               <div className="absolute bottom-2 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 font-mono text-[10px]">
                 <span className="rounded bg-[#0B1120]/75 px-1.5 py-0.5 text-slate-200 backdrop-blur-sm">
-                  BELÉM · PA
+                  {copy.locationTag}
                 </span>
                 <span className="rounded bg-[#0B1120]/75 px-1.5 py-0.5 text-slate-200 backdrop-blur-sm">
-                  SEDUC-PA
+                  {copy.orgTag}
                 </span>
               </div>
             </div>
@@ -221,7 +234,7 @@ export function DevCard() {
               {PROFILE.name}
             </p>
             <p className="mt-0.5 font-mono text-[11px] text-slate-400">
-              Classe: Full-Stack &amp; Dados · ADS UNAMA
+              {copy.classLine}
             </p>
           </div>
 
@@ -287,7 +300,7 @@ export function DevCard() {
                 href="#metricas"
                 className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#2DD4BF] transition-colors hover:text-[#5EEAD4]"
               >
-                <span>Ver métricas no GitHub</span>
+                <span>{copy.githubMetricsLink}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </a>
 
@@ -297,7 +310,7 @@ export function DevCard() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-mono text-xs font-medium text-slate-300 transition-colors hover:text-white"
               >
-                <span>Currículo PDF</span>
+                <span>{copy.resumeLink}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>

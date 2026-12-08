@@ -1,11 +1,16 @@
 import { motion } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { PROFILE } from '../data/profile';
+import { UI_COPY } from '../i18n/translations';
 import { DevCard } from './DevCard';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function Hero() {
+  const { lang } = useLanguage();
+  const copy = UI_COPY[lang].hero;
+
   return (
     <section
       id="inicio"
@@ -21,7 +26,7 @@ export function Hero() {
               transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
               className="font-mono text-xs text-slate-400"
             >
-              &gt; Olá, seja bem-vindo(a) · Sessão ativa
+              {copy.terminalPrefix}
             </motion.p>
 
             <motion.h1
@@ -30,7 +35,7 @@ export function Hero() {
               transition={{ duration: 0.65, delay: 0.06, ease: EASE_OUT_EXPO }}
               className="mt-3 font-display text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.35rem]"
             >
-              {`Eu sou o ${PROFILE.name}.`}
+              {`${copy.greetingPrefix} ${PROFILE.name}.`}
             </motion.h1>
 
             <motion.p
@@ -39,8 +44,7 @@ export function Hero() {
               transition={{ duration: 0.6, delay: 0.12, ease: EASE_OUT_EXPO }}
               className="mt-3 font-display text-lg font-medium text-slate-200 sm:text-xl"
             >
-              Desenvolvedor Full-Stack &amp; Dados — construindo sistemas web, APIs e pipelines em
-              produção.
+              {copy.subtitle}
             </motion.p>
 
             <motion.p
@@ -49,9 +53,7 @@ export function Hero() {
               transition={{ duration: 0.6, delay: 0.18, ease: EASE_OUT_EXPO }}
               className="mt-5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base"
             >
-              Estudante de Análise e Desenvolvimento de Sistemas na UNAMA e estagiário de TI na
-              SEDUC-PA. Aqui você pode acompanhar minha trajetória como uma jornada de desafios
-              técnicos reais e testar meus projetos rodando ao vivo.
+              {copy.description}
             </motion.p>
 
             <motion.div
@@ -64,7 +66,7 @@ export function Hero() {
                 href="#jornada"
                 className="group inline-flex items-center gap-2 rounded-xl bg-[#2DD4BF] px-5 py-3 text-sm font-bold text-[#04120C] transition-colors duration-200 hover:bg-[#5EEAD4] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#060A14]"
               >
-                <span>Iniciar jornada</span>
+                <span>{copy.primaryCta}</span>
                 <ArrowDown className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" />
               </a>
 
@@ -72,7 +74,7 @@ export function Hero() {
                 href="#projetos"
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-transparent px-5 py-3 text-sm font-semibold text-slate-100 transition-colors duration-200 hover:border-slate-500 hover:bg-[#0D1425]"
               >
-                <span>Explorar vitrine ao vivo</span>
+                <span>{copy.secondaryCta}</span>
               </a>
             </motion.div>
           </div>

@@ -1,18 +1,24 @@
 import { motion } from 'framer-motion';
 import seducLogo from '../assets/institutions/seduc-pa.png';
 import unamaLogo from '../assets/institutions/unama.jpg';
-import { EDUCATION, EXPERIENCE, PROFILE } from '../data/profile';
-import { calculateAge, formatDurationSince } from '../utils/dateUtils';
+import { useLanguage } from '../context/LanguageContext';
+import { EXPERIENCE, PROFILE } from '../data/profile';
+import { formatExperienceDuration, UI_COPY } from '../i18n/translations';
+import { calculateAge } from '../utils/dateUtils';
 
 export function AboutStack() {
+  const { lang } = useLanguage();
+  const copy = UI_COPY[lang].about;
+
   const age = calculateAge(
     PROFILE.birthDate.year,
     PROFILE.birthDate.month,
     PROFILE.birthDate.day,
   );
-  const internshipDuration = formatDurationSince(
+  const internshipDuration = formatExperienceDuration(
     EXPERIENCE.startYear,
     EXPERIENCE.startMonth,
+    lang,
   );
 
   return (
@@ -31,19 +37,14 @@ export function AboutStack() {
             className="rounded-2xl border border-slate-800/90 bg-[#0D1425]/90 p-7 sm:p-9 lg:col-span-12"
           >
             <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Sobre
+              {copy.heading}
             </h2>
 
             <div className="mt-5 max-w-4xl space-y-4 text-sm leading-relaxed text-slate-300 sm:text-base">
               <p>
-                {`Tenho ${age} anos, moro em Belém (PA) e curso Análise e Desenvolvimento de Sistemas na UNAMA. Hoje atuo como estagiário de TI na SAGEP/SEDUC-PA, lidando direto com bases educacionais, auditoria de planilhas, scripts em Python e sistemas internos para a rede estadual.`}
+                {`${copy.bioParagraph1Prefix} ${age} ${copy.bioParagraph1Suffix}`}
               </p>
-              <p>
-                Fora do estágio, desenvolvo aplicações completas do banco de dados à interface —
-                de plataformas de delivery com impressão automática de pedidos a painéis públicos
-                com indicadores de quase mil escolas. Meu foco principal está em back-end com
-                Node.js, Python e PostgreSQL, evoluindo continuamente em arquitetura Full-Stack.
-              </p>
+              <p>{copy.bioParagraph2}</p>
             </div>
           </motion.div>
 
@@ -69,25 +70,25 @@ export function AboutStack() {
                 </div>
                 <div>
                   <h3 className="font-display text-lg font-bold text-white">
-                    {EXPERIENCE.role}
+                    {copy.experience.role}
                   </h3>
-                  <p className="text-xs font-medium text-slate-400">Experiência</p>
+                  <p className="text-xs font-medium text-slate-400">{copy.experience.label}</p>
                 </div>
               </div>
               <span className="rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300">
-                Ativo
+                {copy.experience.activeBadge}
               </span>
             </div>
 
             <p className="mt-4 text-sm font-semibold text-slate-100">
-              {EXPERIENCE.organization}
+              {copy.experience.organization}
             </p>
             <p className="mt-1 font-mono text-xs text-slate-400">
-              {`${EXPERIENCE.periodLabel} · ${internshipDuration} · ${EXPERIENCE.location}`}
+              {`${copy.experience.periodLabel} · ${internshipDuration} · ${copy.experience.location}`}
             </p>
 
             <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-slate-300">
-              {EXPERIENCE.highlights.map((item) => (
+              {copy.experience.highlights.map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-500" />
                   <span>{item}</span>
@@ -109,7 +110,7 @@ export function AboutStack() {
                 <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-slate-700/80 bg-[#060A14]">
                   <img
                     src={unamaLogo}
-                    alt="UNAMA — Universidade da Amazônia"
+                    alt={copy.education.institution}
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover"
@@ -117,25 +118,25 @@ export function AboutStack() {
                 </div>
                 <div>
                   <h3 className="font-display text-lg font-bold text-white">
-                    {EDUCATION.institution}
+                    {copy.education.institution}
                   </h3>
-                  <p className="text-xs font-medium text-slate-400">Formação</p>
+                  <p className="text-xs font-medium text-slate-400">{copy.education.label}</p>
                 </div>
               </div>
               <span className="rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300">
-                {EDUCATION.period}
+                {copy.education.period}
               </span>
             </div>
 
             <p className="mt-4 text-sm font-semibold text-slate-100">
-              {`${EDUCATION.course} · ${EDUCATION.area}`}
+              {copy.education.courseLine}
             </p>
             <p className="mt-1 font-mono text-xs text-slate-400">
-              Ensino Superior Tecnólogo
+              {copy.education.degreeType}
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2">
-              {EDUCATION.focus.map((topic) => (
+              {copy.education.focus.map((topic) => (
                 <span
                   key={topic}
                   className="rounded-lg border border-slate-700/70 bg-slate-900/80 px-3 py-1.5 font-mono text-xs text-slate-200"

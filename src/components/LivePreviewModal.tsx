@@ -11,6 +11,8 @@ import {
   Tablet,
   X,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { PROJECTS_EN, UI_COPY } from '../i18n/translations';
 import type { Project } from '../types/project';
 
 interface LivePreviewModalProps {
@@ -59,6 +61,10 @@ function getCleanHostname(url: string): string {
 }
 
 export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
+  const { lang } = useLanguage();
+  const copy = UI_COPY[lang].projects.modal;
+  const enProject = project && lang === 'en' ? PROJECTS_EN[project.id] : undefined;
+
   const [viewport, setViewport] = useState<ViewportMode>('desktop');
   const [isLoading, setIsLoading] = useState(true);
   const [isSlowLoad, setIsSlowLoad] = useState(false);
@@ -198,8 +204,8 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                   <button
                     type="button"
                     onClick={handleReload}
-                    title="Recarregar preview"
-                    aria-label="Recarregar preview"
+                    title={copy.reloadAria}
+                    aria-label={copy.reloadAria}
                     className="inline-flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 p-2 text-slate-300 transition-colors hover:border-slate-700 hover:bg-slate-800 hover:text-white cursor-pointer"
                   >
                     <RotateCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -212,14 +218,14 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-[#00E599]/40 bg-[#00E599]/15 px-3 py-2 text-xs font-bold text-[#00E599] transition-colors hover:bg-[#00E599] hover:text-[#04120C]"
                 >
-                  <span>Abrir em nova aba</span>
+                  <span>{copy.openNewTab}</span>
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
 
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Fechar preview"
+                  aria-label={copy.closeAria}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/90 px-2.5 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:bg-slate-800 hover:text-white cursor-pointer"
                 >
                   <X className="h-4 w-4" />
@@ -244,12 +250,10 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                         </div>
                         <div className="space-y-2">
                           <p className="font-display text-base font-semibold text-white">
-                            Inicializando {project.name}
+                            {project.name}
                           </p>
                           <p className="text-xs leading-relaxed text-slate-400">
-                            {isSlowLoad
-                              ? 'O servidor pode estar despertando (cold start). Se preferir, abra diretamente em uma nova aba.'
-                              : 'Carregando aplicação sob demanda neste viewport.'}
+                            {isSlowLoad ? copy.slowLoadText : copy.loadingText}
                           </p>
                         </div>
 
@@ -266,7 +270,7 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 rounded-xl bg-[#00E599] px-4 py-2.5 text-xs font-bold text-[#04120C] transition-colors hover:bg-[#19F0A6]"
                           >
-                            <span>Abrir em nova aba</span>
+                            <span>{copy.openNewTab}</span>
                             <ExternalLink className="h-3.5 w-3.5" />
                           </a>
                         )}
@@ -291,12 +295,13 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                     </div>
 
                     <h3 className="mt-4 font-display text-xl font-bold text-white">
-                      Preview incorporado bloqueado pelo servidor
+                      {copy.blockedTitle}
                     </h3>
 
                     <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                      {project.iframeBlockedReason ||
-                        'Esta aplicação restringe incorporação em iframe por política de segurança.'}
+                      {enProject?.iframeBlockedReason ||
+                        project.iframeBlockedReason ||
+                        copy.blockedFallback}
                     </p>
 
                     <div className="mt-5 flex flex-wrap justify-center gap-1.5">
@@ -317,7 +322,7 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 rounded-xl bg-[#00E599] px-5 py-2.5 text-sm font-bold text-[#04120C] transition-colors hover:bg-[#19F0A6]"
                       >
-                        <span>Abrir em nova aba</span>
+                        <span>{copy.openNewTab}</span>
                         <ExternalLink className="h-4 w-4" />
                       </a>
 
@@ -329,7 +334,7 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                           className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800"
                         >
                           <Github className="h-4 w-4 text-slate-400" />
-                          <span>Ver código</span>
+                          <span>{copy.repository}</span>
                         </a>
                       )}
                     </div>

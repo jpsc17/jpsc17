@@ -11,8 +11,10 @@ import {
 } from 'lucide-react';
 import ciscoLogo from '../assets/institutions/cisco.png';
 import dioLogo from '../assets/institutions/dio.png';
+import { useLanguage } from '../context/LanguageContext';
 import certificadosData from '../data/certificados.json';
 import { PROFILE } from '../data/profile';
+import { UI_COPY } from '../i18n/translations';
 
 interface RawCertificate {
   titulo: string;
@@ -100,6 +102,9 @@ function CertificateFallbackCover({
   cert: CategorizedCertificate;
   enlarged?: boolean;
 }) {
+  const { lang } = useLanguage();
+  const copy = UI_COPY[lang].certificates;
+
   return (
     <div
       className={`relative flex aspect-[16/10] w-full flex-col items-center justify-center overflow-hidden bg-[#041527] px-6 text-center ${
@@ -123,7 +128,7 @@ function CertificateFallbackCover({
       </div>
       <div className="relative z-10 mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-wider text-sky-300/90 uppercase">
         <ShieldCheck className="h-3.5 w-3.5 text-[#00E599]" />
-        <span>{cert.issuer} · Credencial Verificada</span>
+        <span>{`${cert.issuer} · ${copy.verifiedCredential}`}</span>
       </div>
       <p
         className={`relative z-10 mt-1.5 max-w-md font-display font-semibold text-slate-200 line-clamp-2 ${
@@ -137,6 +142,9 @@ function CertificateFallbackCover({
 }
 
 export function CertificatesSection() {
+  const { lang } = useLanguage();
+  const copy = UI_COPY[lang].certificates;
+
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('Todos');
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedCert, setSelectedCert] = useState<CategorizedCertificate | null>(null);
@@ -203,17 +211,18 @@ export function CertificatesSection() {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Certificados
+              {copy.heading}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-              Clique em um certificado para ampliar ou validar a credencial.
+              {copy.subtitle}
             </p>
           </div>
 
           <div className="flex flex-col items-start gap-2 sm:items-end">
             <p className="font-mono text-xs text-slate-400">
-              Exibindo{' '}
-              <span className="font-semibold text-white">{visibleCertificates.length}</span> de{' '}
+              {copy.showingPrefix}{' '}
+              <span className="font-semibold text-white">{visibleCertificates.length}</span>{' '}
+              {copy.showingMiddle}{' '}
               <span className="font-semibold text-white">{filteredCertificates.length}</span>
             </p>
             <a
@@ -222,7 +231,7 @@ export function CertificatesSection() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-slate-300 transition-colors hover:text-[#00E599]"
             >
-              <span>Ver credenciais no LinkedIn</span>
+              <span>{copy.viewLinkedin}</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -255,7 +264,7 @@ export function CertificatesSection() {
                       className="absolute inset-0 rounded-xl bg-[#00E599]"
                     />
                   )}
-                  <span className="relative z-10">{category}</span>
+                  <span className="relative z-10">{copy.categories[category]}</span>
                   <span
                     className={`relative z-10 rounded-md px-1.5 py-0.5 font-mono text-[11px] ${
                       isActive
@@ -350,12 +359,12 @@ export function CertificatesSection() {
               {isExpanded ? (
                 <>
                   <ChevronUp className="h-4 w-4" />
-                  <span>Mostrar menos</span>
+                  <span>{copy.showLess}</span>
                 </>
               ) : (
                 <>
                   <ChevronDown className="h-4 w-4" />
-                  <span>{`Ver todos (${filteredCertificates.length})`}</span>
+                  <span>{`${copy.showAllPrefix} (${filteredCertificates.length})`}</span>
                 </>
               )}
             </button>
@@ -388,7 +397,7 @@ export function CertificatesSection() {
               <button
                 type="button"
                 onClick={() => setSelectedCert(null)}
-                aria-label="Fechar certificado"
+                aria-label={copy.closeAria}
                 className="absolute right-4 top-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-[#060A14]/90 text-slate-300 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -426,7 +435,7 @@ export function CertificatesSection() {
                   </h3>
                   <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs text-slate-400">
                     <Calendar className="h-3.5 w-3.5 text-[#00E599]" />
-                    <span>Emitido em {selectedCert.data}</span>
+                    <span>{`${copy.issuedAt} ${selectedCert.data}`}</span>
                   </p>
                 </div>
 
@@ -437,7 +446,7 @@ export function CertificatesSection() {
                     rel="noopener noreferrer"
                     className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#00E599] px-4 py-2.5 text-xs font-bold text-[#04120C] transition-colors hover:bg-[#19F0A6]"
                   >
-                    <span>Validar credencial</span>
+                    <span>{copy.validateCredential}</span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 )}

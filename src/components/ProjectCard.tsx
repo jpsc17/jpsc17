@@ -7,6 +7,8 @@ import {
   MonitorPlay,
 } from 'lucide-react';
 import seducLogo from '../assets/institutions/seduc-pa.png';
+import { useLanguage } from '../context/LanguageContext';
+import { PROJECTS_EN, UI_COPY } from '../i18n/translations';
 import type { Project, ProjectCategory } from '../types/project';
 import { resolvePublicAsset } from '../utils/assetUrl';
 import { TechIcon } from './TechIcon';
@@ -125,6 +127,8 @@ function ProjectCover({
   project: Project;
   onPreview: (project: Project) => void;
 }) {
+  const { lang } = useLanguage();
+  const cardCopy = UI_COPY[lang].projects.card;
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.28);
   const [iframeLoaded, setIframeLoaded] = useState(false);
@@ -231,7 +235,7 @@ function ProjectCover({
       {hasLiveUrl && (
         <span className="pointer-events-none absolute bottom-2.5 left-3 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#00E599]/35 bg-[#060A14]/85 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#00E599] opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100 group-focus-within/cover:opacity-100">
           <MonitorPlay className="h-3 w-3" />
-          <span>Preview ao vivo</span>
+          <span>{cardCopy.livePreviewButton}</span>
         </span>
       )}
     </div>
@@ -242,7 +246,7 @@ function ProjectCover({
       <button
         type="button"
         onClick={() => onPreview(project)}
-        aria-label={`Abrir preview ao vivo de ${project.name}`}
+        aria-label={`${cardCopy.coverAriaPrefix} ${project.name}`}
         className="group/cover relative block w-full overflow-hidden rounded-xl text-left focus:outline-none focus:ring-2 focus:ring-[#00E599]/60 cursor-pointer"
       >
         {coverBody}
@@ -254,6 +258,11 @@ function ProjectCover({
 }
 
 export function ProjectCard({ project, onPreview, index }: ProjectCardProps) {
+  const { lang } = useLanguage();
+  const projectsCopy = UI_COPY[lang].projects;
+  const cardCopy = projectsCopy.card;
+  const enProject = lang === 'en' ? PROJECTS_EN[project.id] : undefined;
+
   const cardRef = useRef<HTMLElement>(null);
   const visibleStack = project.stack.slice(0, MAX_VISIBLE_STACK);
   const remainingCount = project.stack.length - visibleStack.length;
@@ -312,7 +321,7 @@ export function ProjectCard({ project, onPreview, index }: ProjectCardProps) {
               </span>
             )}
             <span className="inline-flex items-center rounded-lg border border-[#00E599]/25 bg-[#00E599]/10 px-2.5 py-1 font-mono text-[11px] font-medium text-[#00E599]">
-              {project.category}
+              {projectsCopy.categories[project.category]}
             </span>
           </div>
 
@@ -320,12 +329,12 @@ export function ProjectCard({ project, onPreview, index }: ProjectCardProps) {
             {hasLiveUrl ? (
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-emerald-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#00E599]" />
-                Ao vivo
+                {cardCopy.liveBadge}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-slate-400">
                 <Lock className="h-3 w-3" />
-                Corporativo
+                {cardCopy.enterpriseBadge}
               </span>
             )}
           </div>
@@ -336,11 +345,11 @@ export function ProjectCard({ project, onPreview, index }: ProjectCardProps) {
         </h3>
 
         <p className="mt-1.5 text-sm font-medium leading-snug text-slate-200">
-          {project.tagline}
+          {enProject?.tagline ?? project.tagline}
         </p>
 
         <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-400">
-          {project.description}
+          {enProject?.description ?? project.description}
         </p>
 
         <div className="mt-5 flex flex-wrap gap-1.5">
@@ -368,7 +377,7 @@ export function ProjectCard({ project, onPreview, index }: ProjectCardProps) {
               className="group/btn inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#00E599]/40 bg-[#00E599]/15 px-4 py-2.5 text-xs font-bold text-[#00E599] transition-all duration-200 hover:bg-[#00E599] hover:text-[#04120C] focus:outline-none focus:ring-2 focus:ring-[#00E599]/60 cursor-pointer"
             >
               <MonitorPlay className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover/btn:scale-110" />
-              <span>Preview ao vivo</span>
+              <span>{cardCopy.livePreviewButton}</span>
             </button>
           )}
 
@@ -382,18 +391,18 @@ export function ProjectCard({ project, onPreview, index }: ProjectCardProps) {
               }`}
             >
               <Github className="h-4 w-4 shrink-0 text-slate-400" />
-              <span>Código</span>
+              <span>{cardCopy.codeButton}</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
             </a>
           ) : (
             <span
-              title="Repositório privado"
+              title={cardCopy.privateRepoTitle}
               className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-800/90 bg-slate-950/60 px-4 py-2.5 font-mono text-[11px] font-medium text-slate-400 ${
                 hasLiveUrl ? '' : 'flex-1'
               }`}
             >
               <Lock className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-              <span>Código privado</span>
+              <span>{cardCopy.privateRepoBadge}</span>
             </span>
           )}
         </div>

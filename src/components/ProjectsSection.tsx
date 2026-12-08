@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, ChevronUp, FolderSearch, Search, X } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { UI_COPY } from '../i18n/translations';
 import type { Project, ProjectCategory } from '../types/project';
 import { ProjectCard } from './ProjectCard';
 
@@ -15,6 +17,9 @@ const CATEGORIES: FilterOption[] = ['Todos', 'Full-Stack', 'Front-end', 'Dados &
 const INITIAL_VISIBLE_PROJECTS = 6;
 
 export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionProps) {
+  const { lang } = useLanguage();
+  const copy = UI_COPY[lang].projects;
+
   const [selectedCategory, setSelectedCategory] = useState<FilterOption>('Todos');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAllProjects, setShowAllProjects] = useState(false);
@@ -96,15 +101,17 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Projetos
+              {copy.heading}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-              Clique na capa para testar a interface em Desktop, Tablet ou Mobile.
+              {copy.subtitle}
             </p>
           </div>
 
           <p className="font-mono text-xs text-slate-400">
-            Exibindo <span className="font-semibold text-white">{visibleProjects.length}</span> de{' '}
+            {copy.showingPrefix}{' '}
+            <span className="font-semibold text-white">{visibleProjects.length}</span>{' '}
+            {copy.showingMiddle}{' '}
             <span className="font-semibold text-white">{filteredProjects.length}</span>
           </p>
         </div>
@@ -135,7 +142,7 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
                       className="absolute inset-0 rounded-xl bg-[#00E599]"
                     />
                   )}
-                  <span className="relative z-10">{category}</span>
+                  <span className="relative z-10">{copy.categories[category]}</span>
                   <span
                     className={`relative z-10 rounded-md px-1.5 py-0.5 font-mono text-[11px] ${
                       isActive
@@ -159,15 +166,15 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Filtrar por nome ou tecnologia..."
-              aria-label="Filtrar projetos por nome ou tecnologia"
+              placeholder={copy.searchPlaceholder}
+              aria-label={copy.searchAriaLabel}
               className="w-full rounded-xl border border-slate-800 bg-[#0D1425] py-2.5 pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-[#00E599]/50 focus:outline-none focus:ring-2 focus:ring-[#00E599]/20"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                aria-label="Limpar busca"
+                aria-label={copy.clearSearchAria}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-200 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
@@ -207,12 +214,12 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
                   {showAllProjects ? (
                     <>
                       <ChevronUp className="h-4 w-4" />
-                      <span>Mostrar menos</span>
+                      <span>{copy.showLess}</span>
                     </>
                   ) : (
                     <>
                       <ChevronDown className="h-4 w-4" />
-                      <span>{`Ver todos os projetos (${filteredProjects.length})`}</span>
+                      <span>{`${copy.showAllPrefix} (${filteredProjects.length})`}</span>
                     </>
                   )}
                 </button>
@@ -225,18 +232,17 @@ export function ProjectsSection({ projects, onPreviewProject }: ProjectsSectionP
               <FolderSearch className="h-6 w-6" />
             </div>
             <h3 className="mt-4 font-display text-base font-semibold text-slate-200">
-              Nenhum projeto encontrado
+              {copy.emptyTitle}
             </h3>
             <p className="mt-1.5 max-w-md text-sm text-slate-400">
-              Não há projetos correspondentes aos filtros atuais. Tente buscar por outra
-              tecnologia ou limpar os filtros.
+              {copy.emptyDescription}
             </p>
             <button
               type="button"
               onClick={handleResetFilters}
               className="mt-5 rounded-xl border border-[#00E599]/35 bg-[#00E599]/15 px-4 py-2 text-xs font-bold text-[#00E599] transition-colors hover:bg-[#00E599]/25 cursor-pointer"
             >
-              Limpar filtros
+              {copy.clearFilters}
             </button>
           </div>
         )}
