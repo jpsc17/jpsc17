@@ -286,7 +286,7 @@ export function CertificatesSection() {
           layout
           className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
         >
-          <AnimatePresence mode="popLayout">
+          <AnimatePresence mode="popLayout" initial={false}>
             {visibleCertificates.map((cert, index) => (
               <motion.button
                 key={cert.id}

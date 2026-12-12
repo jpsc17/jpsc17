@@ -40,14 +40,14 @@ const VIEWPORT_OPTIONS: Array<{
     id: 'tablet',
     label: 'Tablet',
     sizeLabel: '768px',
-    widthClass: 'w-[768px] max-w-full rounded-xl border border-slate-700/80 shadow-2xl',
+    widthClass: 'w-[768px] max-w-full rounded-[2px] border border-[var(--border-hairline)]',
     icon: Tablet,
   },
   {
     id: 'mobile',
     label: 'Mobile',
     sizeLabel: '375px',
-    widthClass: 'w-[375px] max-w-full rounded-2xl border border-slate-700/80 shadow-2xl',
+    widthClass: 'w-[375px] max-w-full rounded-[2px] border border-[var(--border-hairline)]',
     icon: Smartphone,
   },
 ];
@@ -126,47 +126,37 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#03060D]/85 p-2 backdrop-blur-md sm:p-4"
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-2 backdrop-blur-xs sm:p-4"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 16 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-            className="flex h-[94vh] w-full max-w-[96vw] flex-col overflow-hidden rounded-2xl border border-slate-700/80 bg-[#060A14] shadow-[0_25px_100px_rgba(0,0,0,0.75)]"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.22 }}
+            className="flex h-[94vh] w-full max-w-[96vw] flex-col overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]"
             onClick={(event) => event.stopPropagation()}
           >
-            {/* Studio Browser Top Bar */}
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 bg-[#0D1425] px-4 py-3">
-              <div className="flex min-w-0 flex-1 items-center gap-3 sm:flex-initial">
-                <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500/75" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/75" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#00E599]/80" />
-                </div>
-
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h2
-                      id="preview-modal-title"
-                      className="truncate font-display text-sm font-bold text-white sm:text-base"
-                    >
-                      {project.name}
-                    </h2>
-                  </div>
-                  <p className="truncate font-mono text-[11px] text-slate-400">
-                    {getCleanHostname(project.liveUrl)}
-                  </p>
-                </div>
+            {/* Barra Editorial */}
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3">
+              <div className="min-w-0 flex-1 sm:flex-initial">
+                <h2
+                  id="preview-modal-title"
+                  className="truncate font-display text-sm font-bold text-[var(--ink-primary)] sm:text-base"
+                >
+                  {project.name}
+                </h2>
+                <p className="truncate font-mono text-[11px] text-[var(--ink-secondary)]">
+                  {getCleanHostname(project.liveUrl)}
+                </p>
               </div>
 
               {project.allowIframe && (
                 <div
                   role="group"
-                  aria-label="Selecionar tamanho de tela"
-                  className="hidden items-center gap-1 rounded-xl border border-slate-800 bg-[#060A14] p-1 md:flex"
+                  aria-label="Viewport"
+                  className="hidden items-center gap-1 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-low)] p-0.5 md:flex"
                 >
                   {VIEWPORT_OPTIONS.map((option) => {
                     const Icon = option.icon;
@@ -177,22 +167,15 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                         key={option.id}
                         type="button"
                         onClick={() => setViewport(option.id)}
-                        className={`relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                          isSelected ? 'text-[#00E599]' : 'text-slate-400 hover:text-slate-200'
+                        className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)]'
+                            : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                         }`}
                       >
-                        {isSelected && (
-                          <motion.span
-                            layoutId="viewport-pill"
-                            transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                            className="absolute inset-0 rounded-lg border border-[#00E599]/35 bg-[#00E599]/15"
-                          />
-                        )}
-                        <Icon className="relative z-10 h-3.5 w-3.5" />
-                        <span className="relative z-10">{option.label}</span>
-                        <span className="relative z-10 font-mono text-[10px] opacity-75">
-                          {option.sizeLabel}
-                        </span>
+                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{option.label}</span>
+                        <span className="font-mono text-[10px] opacity-75">{option.sizeLabel}</span>
                       </button>
                     );
                   })}
@@ -206,9 +189,12 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                     onClick={handleReload}
                     title={copy.reloadAria}
                     aria-label={copy.reloadAria}
-                    className="inline-flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 p-2 text-slate-300 transition-colors hover:border-slate-700 hover:bg-slate-800 hover:text-white cursor-pointer"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-low)] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-surface-container)] hover:text-[var(--ink-primary)] cursor-pointer"
                   >
-                    <RotateCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+                    <RotateCw
+                      className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
+                      aria-hidden="true"
+                    />
                   </button>
                 )}
 
@@ -216,51 +202,43 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#00E599]/40 bg-[#00E599]/15 px-3 py-2 text-xs font-bold text-[#00E599] transition-colors hover:bg-[#00E599] hover:text-[#04120C]"
+                  className="inline-flex items-center gap-1.5 rounded-[2px] bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent-primary)] transition-opacity hover:opacity-90"
                 >
                   <span>{copy.openNewTab}</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
 
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label={copy.closeAria}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/90 px-2.5 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:bg-slate-800 hover:text-white cursor-pointer"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-low)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-surface-container)] hover:text-[var(--ink-primary)] cursor-pointer"
                 >
-                  <X className="h-4 w-4" />
-                  <span className="hidden rounded border border-slate-700 px-1 py-0.5 font-mono text-[10px] text-slate-400 sm:inline">
-                    Esc
-                  </span>
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden font-mono text-[10px] sm:inline">ESC</span>
                 </button>
               </div>
             </header>
 
             {/* Preview Stage */}
-            <div className="relative flex flex-1 items-stretch justify-center overflow-auto bg-[#040710] p-0 sm:p-4">
+            <div className="relative flex flex-1 items-stretch justify-center overflow-auto bg-[var(--bg-surface-container)] p-0 sm:p-4">
               {project.allowIframe ? (
                 <div
                   className={`relative h-full overflow-hidden bg-white transition-[width] duration-300 ease-out ${activeViewport.widthClass}`}
                 >
                   {isLoading && (
-                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#060A14] p-6 text-center">
-                      <div className="w-full max-w-md space-y-5">
-                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#00E599]/30 bg-[#00E599]/10 text-[#00E599]">
-                          <Loader2 className="h-6 w-6 animate-spin" />
+                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[var(--bg-canvas)] p-6 text-center">
+                      <div className="w-full max-w-md space-y-4">
+                        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--accent-primary)]">
+                          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
                         </div>
-                        <div className="space-y-2">
-                          <p className="font-display text-base font-semibold text-white">
+                        <div className="space-y-1.5">
+                          <p className="font-display text-base font-bold text-[var(--ink-primary)]">
                             {project.name}
                           </p>
-                          <p className="text-xs leading-relaxed text-slate-400">
+                          <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
                             {isSlowLoad ? copy.slowLoadText : copy.loadingText}
                           </p>
-                        </div>
-
-                        <div className="space-y-3 rounded-xl border border-slate-800 bg-[#0D1425] p-4">
-                          <div className="animate-shimmer h-3 w-2/3 rounded bg-slate-800" />
-                          <div className="animate-shimmer h-3 w-full rounded bg-slate-800/80" />
-                          <div className="animate-shimmer h-3 w-4/5 rounded bg-slate-800/60" />
                         </div>
 
                         {isSlowLoad && (
@@ -268,10 +246,10 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                             href={project.liveUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 rounded-xl bg-[#00E599] px-4 py-2.5 text-xs font-bold text-[#04120C] transition-colors hover:bg-[#19F0A6]"
+                            className="inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--on-accent-primary)] transition-opacity hover:opacity-90"
                           >
                             <span>{copy.openNewTab}</span>
-                            <ExternalLink className="h-3.5 w-3.5" />
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                           </a>
                         )}
                       </div>
@@ -281,7 +259,7 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                   <iframe
                     key={`${project.id}-${reloadKey}`}
                     src={project.liveUrl}
-                    title={`Preview interativo de ${project.name}`}
+                    title={project.name}
                     onLoad={() => setIsLoading(false)}
                     className="h-full w-full border-0 bg-white"
                     sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
@@ -289,16 +267,16 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                 </div>
               ) : (
                 <div className="flex w-full items-center justify-center p-4">
-                  <div className="w-full max-w-lg rounded-2xl border border-slate-800 bg-[#0D1425] p-7 text-center shadow-2xl sm:p-9">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
-                      <ShieldAlert className="h-6 w-6" />
+                  <div className="w-full max-w-lg rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-7 text-center sm:p-9">
+                    <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[2px] bg-[var(--amber-tint)] text-[var(--on-amber-tint)]">
+                      <ShieldAlert className="h-5 w-5" aria-hidden="true" />
                     </div>
 
-                    <h3 className="mt-4 font-display text-xl font-bold text-white">
+                    <h3 className="mt-4 font-display text-xl font-bold text-[var(--ink-primary)]">
                       {copy.blockedTitle}
                     </h3>
 
-                    <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                       {enProject?.iframeBlockedReason ||
                         project.iframeBlockedReason ||
                         copy.blockedFallback}
@@ -308,7 +286,7 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                       {project.stack.slice(0, 6).map((tech) => (
                         <span
                           key={tech}
-                          className="rounded-md border border-slate-700/60 bg-slate-900/80 px-2.5 py-1 font-mono text-[11px] text-slate-300"
+                          className="rounded-[2px] border border-[var(--border-hairline)] px-2.5 py-0.5 font-mono text-xs text-[var(--ink-secondary)]"
                         >
                           {tech}
                         </span>
@@ -320,10 +298,10 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-xl bg-[#00E599] px-5 py-2.5 text-sm font-bold text-[#04120C] transition-colors hover:bg-[#19F0A6]"
+                        className="inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-primary)] px-5 py-2 text-sm font-semibold text-[var(--on-accent-primary)] transition-opacity hover:opacity-90"
                       >
                         <span>{copy.openNewTab}</span>
-                        <ExternalLink className="h-4 w-4" />
+                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       </a>
 
                       {!project.isPrivate && project.repoUrl && (
@@ -331,9 +309,9 @@ export function LivePreviewModal({ project, onClose }: LivePreviewModalProps) {
                           href={project.repoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800"
+                          className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-container)]"
                         >
-                          <Github className="h-4 w-4 text-slate-400" />
+                          <Github className="h-4 w-4" aria-hidden="true" />
                           <span>{copy.repository}</span>
                         </a>
                       )}

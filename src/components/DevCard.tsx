@@ -169,7 +169,10 @@ export function DevCard() {
               />
               <span>{copy.headerTag}</span>
             </span>
-            <span className="font-semibold text-[#2DD4BF]">{`${copy.ageUnit} ${age} · ${copy.roleTag}`}</span>
+            <span
+              suppressHydrationWarning
+              className="font-semibold text-[#2DD4BF]"
+            >{`${copy.ageUnit} ${age} · ${copy.roleTag}`}</span>
           </div>
 
           {/* 2. Frame dedicado para a Foto (sem névoa escura sobre o rosto) */}
@@ -250,7 +253,10 @@ export function DevCard() {
                     title={item.title}
                     className="flex items-baseline justify-between gap-2"
                   >
-                    <span className="font-display text-lg font-bold tracking-tight text-white">
+                    <span
+                      suppressHydrationWarning={item.code === 'EXP'}
+                      className="font-display text-lg font-bold tracking-tight text-white"
+                    >
                       {item.value}
                     </span>
                     <span className="font-mono text-[11px] font-semibold tracking-wider text-slate-400 uppercase">

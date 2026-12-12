@@ -41,7 +41,7 @@ export function AboutStack() {
             </h2>
 
             <div className="mt-5 max-w-4xl space-y-4 text-sm leading-relaxed text-slate-300 sm:text-base">
-              <p>
+              <p suppressHydrationWarning>
                 {`${copy.bioParagraph1Prefix} ${age} ${copy.bioParagraph1Suffix}`}
               </p>
               <p>{copy.bioParagraph2}</p>
@@ -83,7 +83,7 @@ export function AboutStack() {
             <p className="mt-4 text-sm font-semibold text-slate-100">
               {copy.experience.organization}
             </p>
-            <p className="mt-1 font-mono text-xs text-slate-400">
+            <p suppressHydrationWarning className="mt-1 font-mono text-xs text-slate-400">
               {`${copy.experience.periodLabel} · ${internshipDuration} · ${copy.experience.location}`}
             </p>
 

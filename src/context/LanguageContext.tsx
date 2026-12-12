@@ -30,7 +30,15 @@ function readInitialLanguage(): Language {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Language>(readInitialLanguage);
+  // Inicializa sempre em 'pt' para coincidir com o HTML pré-renderizado antes da hidratação.
+  const [lang, setLangState] = useState<Language>('pt');
+
+  useEffect(() => {
+    const saved = readInitialLanguage();
+    if (saved !== 'pt') {
+      setLangState(saved);
+    }
+  }, []);
 
   const setLang = (next: Language) => {
     setLangState(next);

@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  ArrowRight,
-  CheckCircle2,
-  ChevronDown,
-  Cpu,
-  Github,
-  MonitorPlay,
-  Radio,
-  Target,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { MISSIONS, type MissionItem, type MissionStatus } from '../data/missions';
 import { MISSIONS_EN, UI_COPY } from '../i18n/translations';
@@ -19,29 +10,10 @@ interface JourneySectionProps {
   onPreviewProjectById: (projectId: string) => void;
 }
 
-const STATUS_STYLE: Record<
-  MissionStatus,
-  {
-    badge: string;
-    dot: string;
-    icon: typeof CheckCircle2;
-  }
-> = {
-  CONCLUÍDA: {
-    badge: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
-    dot: 'bg-emerald-400',
-    icon: CheckCircle2,
-  },
-  'EM OPERAÇÃO': {
-    badge: 'border-[#2DD4BF]/35 bg-[#2DD4BF]/10 text-[#2DD4BF]',
-    dot: 'bg-[#2DD4BF]',
-    icon: Radio,
-  },
-  'DESAFIO ATUAL': {
-    badge: 'border-cyan-400/35 bg-cyan-400/10 text-cyan-300',
-    dot: 'bg-cyan-400',
-    icon: Target,
-  },
+const STATUS_BADGE_CLASS: Record<MissionStatus, string> = {
+  CONCLUÍDA: 'bg-[var(--teal-tint)] text-[var(--on-teal-tint)]',
+  'EM OPERAÇÃO': 'bg-[var(--teal-tint)] text-[var(--on-teal-tint)]',
+  'DESAFIO ATUAL': 'bg-[var(--amber-tint)] text-[var(--on-amber-tint)]',
 };
 
 function MissionBriefingContent({
@@ -55,9 +27,6 @@ function MissionBriefingContent({
   const copy = UI_COPY[lang].journey;
   const enData = lang === 'en' ? MISSIONS_EN[mission.id] : undefined;
 
-  const statusStyle = STATUS_STYLE[mission.status];
-  const StatusIcon = statusStyle.icon;
-
   const code = enData?.code ?? mission.code;
   const period = enData?.period ?? mission.period;
   const title = enData?.title ?? mission.title;
@@ -68,90 +37,100 @@ function MissionBriefingContent({
   const actionLabel = enData?.actionLabel ?? mission.actionLabel;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-5">
-        <div>
-          <p className="font-mono text-xs font-semibold tracking-wider text-[#2DD4BF] uppercase">
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
+        <div className="flex flex-col gap-1">
+          <span className="font-mono text-xs font-medium text-[var(--accent-primary)] tabular-nums">
             {`${code} · ${period}`}
-          </p>
-          <h3 className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
+          </span>
+          <h3 className="font-display text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)]">
             {title}
           </h3>
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase ${statusStyle.badge}`}
+          className={`rounded-[2px] px-2.5 py-0.5 font-mono text-xs font-medium ${STATUS_BADGE_CLASS[mission.status]}`}
         >
-          <StatusIcon className="h-3.5 w-3.5" />
-          <span>{statusLabel}</span>
+          {statusLabel}
         </span>
-      </div>
+      </header>
 
-      <div>
-        <h4 className="font-mono text-xs font-semibold tracking-wider text-slate-400 uppercase">
-          {copy.objectiveTitle}
-        </h4>
-        <p className="mt-2 text-sm leading-relaxed text-slate-200 sm:text-base">
-          {objective}
-        </p>
-      </div>
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1.5">
+          <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--ink-secondary)] uppercase">
+            {copy.objectiveTitle}
+          </span>
+          <p className="text-[15px] leading-relaxed text-[var(--ink-primary)] text-pretty">
+            {objective}
+          </p>
+        </div>
 
-      <div>
-        <h4 className="font-mono text-xs font-semibold tracking-wider text-slate-400 uppercase">
-          {copy.architectureTitle}
-        </h4>
-        <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-300">
-          {architecture.map((point) => (
-            <li key={point} className="flex items-start gap-2.5">
-              <Cpu className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" />
-              <span>{point}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+        <div className="flex flex-col gap-2">
+          <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--ink-secondary)] uppercase">
+            {copy.architectureTitle}
+          </span>
+          <ul className="space-y-2 border-l-2 border-l-[var(--border-hairline)] pl-4 text-[15px] leading-relaxed text-[var(--ink-secondary)]">
+            {architecture.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        </div>
 
-      <div>
-        <h4 className="font-mono text-xs font-semibold tracking-wider text-slate-400 uppercase">
-          {copy.stackTitle}
-        </h4>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {mission.stack.map((tech) => (
-            <span
-              key={tech}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/70 bg-[#060A14] px-2.5 py-1 font-mono text-xs font-medium text-slate-200"
-            >
-              <TechIcon name={tech} className="h-3.5 w-3.5 shrink-0" />
-              <span>{tech}</span>
+        <div className="flex flex-col gap-2">
+          <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--ink-secondary)] uppercase">
+            {copy.stackTitle}
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {mission.stack.map((tech) => (
+              <span
+                key={tech}
+                className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--border-hairline)] px-2.5 py-0.5 font-mono text-xs text-[var(--ink-primary)]"
+              >
+                <TechIcon name={tech} className="h-3.5 w-3.5 shrink-0" />
+                <span>{tech}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-start gap-2.5 border-t border-[var(--border-hairline)] pt-4">
+          <CheckCircle2
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]"
+            aria-hidden="true"
+          />
+          <div className="flex flex-col gap-1">
+            <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)] uppercase">
+              {copy.deliveryTitle}
             </span>
-          ))}
+            <p className="text-[15px] leading-relaxed text-[var(--ink-primary)]">{delivery}</p>
+          </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-[#060A14]/80 p-4">
-        <p className="font-mono text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-          {copy.deliveryTitle}
-        </p>
-        <p className="mt-1.5 text-sm leading-relaxed text-slate-200">{delivery}</p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3 pt-1">
+      <div className="flex flex-wrap items-center gap-4 pt-1">
         {mission.projectId ? (
           <button
             type="button"
             onClick={() => onPreviewProjectById(mission.projectId!)}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#2DD4BF] px-5 py-2.5 text-xs font-bold text-[#04120C] transition-colors hover:bg-[#5EEAD4] cursor-pointer sm:text-sm"
+            className="group inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--on-accent-primary)] transition-opacity hover:opacity-90 cursor-pointer sm:text-sm"
           >
-            <MonitorPlay className="h-4 w-4" />
             <span>{actionLabel}</span>
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </button>
         ) : (
           mission.href && (
             <a
               href={mission.href}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#2DD4BF] px-5 py-2.5 text-xs font-bold text-[#04120C] transition-colors hover:bg-[#5EEAD4] sm:text-sm"
+              className="group inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--on-accent-primary)] transition-opacity hover:opacity-90 sm:text-sm"
             >
               <span>{actionLabel}</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </a>
           )
         )}
@@ -161,10 +140,9 @@ function MissionBriefingContent({
             href={mission.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-[#060A14] px-4 py-2.5 text-xs font-semibold text-slate-200 transition-colors hover:border-slate-500 hover:text-white sm:text-sm"
+            className="font-mono text-xs text-[var(--ink-secondary)] underline-offset-4 transition-colors hover:text-[var(--accent-primary)] hover:underline"
           >
-            <Github className="h-4 w-4 text-slate-400" />
-            <span>{copy.repoButton}</span>
+            {`${copy.repoButton} ↗`}
           </a>
         )}
       </div>
@@ -184,30 +162,32 @@ export function JourneySection({ onPreviewProjectById }: JourneySectionProps) {
   return (
     <section
       id="jornada"
-      className="relative z-10 scroll-mt-24 border-t border-slate-800/80 bg-[#060A14] py-20 sm:py-28"
+      className="relative z-10 scroll-mt-20 border-t border-[var(--border-hairline)] px-4 py-16 sm:px-6 sm:py-20"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="max-w-3xl">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+      <div className="mx-auto flex max-w-6xl flex-col gap-10">
+        <div className="flex max-w-2xl flex-col gap-2">
+          <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)]">
+            {lang === 'en' ? '// CHALLENGE JOURNEY' : '// JORNADA DE DESAFIOS'}
+          </span>
+          <h2 className="font-display text-[28px] leading-[1.2] font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[36px] text-balance">
             {copy.heading}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-400 sm:text-base">
+          <p className="text-[15px] leading-relaxed text-[var(--ink-secondary)] text-pretty">
             {copy.subtitle}
           </p>
         </div>
 
-        {/* Desktop: Master-Detail (5 cols track + 7 cols briefing) */}
-        <div className="mt-10 hidden lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
-          <div className="relative space-y-3 lg:col-span-5" role="tablist" aria-label={copy.heading}>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-7 left-6 top-7 w-px bg-slate-800"
-            />
-
+        {/* Desktop: Lista editorial à esquerda (barra Teal 2px) + detalhe direto à direita */}
+        <div className="hidden lg:grid lg:grid-cols-12 lg:items-start lg:gap-10">
+          <div
+            role="tablist"
+            aria-label={copy.heading}
+            className="lg:col-span-5 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]"
+          >
             {MISSIONS.map((mission) => {
               const isSelected = mission.id === activeMission.id;
-              const statusStyle = STATUS_STYLE[mission.status];
               const enData = lang === 'en' ? MISSIONS_EN[mission.id] : undefined;
+              const period = enData?.period ?? mission.period;
 
               return (
                 <button
@@ -216,110 +196,84 @@ export function JourneySection({ onPreviewProjectById }: JourneySectionProps) {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setSelectedId(mission.id)}
-                  className={`relative flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-colors duration-200 cursor-pointer ${
+                  className={`flex w-full flex-col gap-1 border-l-2 py-4 pl-4 pr-2 text-left transition-colors duration-150 cursor-pointer ${
                     isSelected
-                      ? 'border-[#2DD4BF]/50 bg-[#111A2C]'
-                      : 'border-slate-800/80 bg-[#0D1425]/60 hover:border-slate-700 hover:bg-[#111A2C]/80'
+                      ? 'border-l-[var(--accent-primary)] bg-[var(--bg-surface-low)]'
+                      : 'border-l-transparent hover:bg-[var(--bg-surface-container)]/60'
                   }`}
                 >
-                  <span
-                    className={`relative z-10 mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                      isSelected
-                        ? 'border-[#2DD4BF] bg-[#0B1220]'
-                        : 'border-slate-600 bg-[#060A14]'
-                    }`}
-                  >
-                    <span className={`h-2 w-2 rounded-full ${statusStyle.dot}`} />
-                  </span>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`font-mono text-[11px] font-semibold tracking-wider ${
-                          isSelected ? 'text-[#2DD4BF]' : 'text-slate-400'
-                        }`}
-                      >
-                        {enData?.code ?? mission.code}
-                      </span>
-                      <span
-                        className={`rounded border px-2 py-0.5 font-mono text-[10px] font-medium ${statusStyle.badge}`}
-                      >
-                        {enData?.statusLabel ?? copy.statusLabels[mission.status]}
-                      </span>
-                    </div>
-
-                    <p className="mt-1 font-display text-base font-bold text-white">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display text-base font-bold tracking-[-0.01em] text-[var(--ink-primary)]">
                       {enData?.title ?? mission.title}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-400">
-                      {enData?.shortTitle ?? mission.shortTitle}
-                    </p>
+                    </span>
+                    <span
+                      className={`shrink-0 font-mono text-xs tabular-nums ${
+                        isSelected ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-secondary)]'
+                      }`}
+                    >
+                      {period}
+                    </span>
                   </div>
+                  <span className="text-[13px] text-[var(--ink-secondary)]">
+                    {enData?.shortTitle ?? mission.shortTitle}
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          <div className="lg:col-span-7 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-slate-800/90 bg-[#0D1425]/90 p-7">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeMission.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.22 }}
-                >
-                  <MissionBriefingContent
-                    mission={activeMission}
-                    onPreviewProjectById={onPreviewProjectById}
-                  />
-                </motion.div>
-              </AnimatePresence>
-            </div>
+          <div className="border-t-2 border-t-[var(--accent-primary)] pt-6 lg:col-span-7 lg:sticky lg:top-24">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeMission.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+              >
+                <MissionBriefingContent
+                  mission={activeMission}
+                  onPreviewProjectById={onPreviewProjectById}
+                />
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
 
-        {/* Mobile: Acordeão vertical */}
-        <div className="mt-8 space-y-3 lg:hidden">
+        {/* Mobile: Acordeão editorial em hairline */}
+        <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] lg:hidden">
           {MISSIONS.map((mission) => {
             const isOpen = mobileOpenId === mission.id;
-            const statusStyle = STATUS_STYLE[mission.status];
             const panelId = `mission-panel-${mission.id}`;
             const enData = lang === 'en' ? MISSIONS_EN[mission.id] : undefined;
 
             return (
-              <div
-                key={mission.id}
-                className="overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0D1425]/90"
-              >
+              <div key={mission.id}>
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => setMobileOpenId(isOpen ? null : mission.id)}
-                  className="flex w-full items-center justify-between gap-3 p-4 text-left cursor-pointer"
+                  className={`flex w-full items-center justify-between gap-3 border-l-2 py-4 pl-3 pr-1 text-left transition-colors cursor-pointer ${
+                    isOpen ? 'border-l-[var(--accent-primary)]' : 'border-l-transparent'
+                  }`}
                 >
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] font-semibold text-[#2DD4BF]">
-                        {enData?.code ?? mission.code}
-                      </span>
-                      <span
-                        className={`rounded border px-2 py-0.5 font-mono text-[10px] font-medium ${statusStyle.badge}`}
-                      >
-                        {enData?.statusLabel ?? copy.statusLabels[mission.status]}
-                      </span>
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--accent-primary)] tabular-nums">
+                      <span>{enData?.code ?? mission.code}</span>
+                      <span>·</span>
+                      <span>{enData?.period ?? mission.period}</span>
                     </div>
-                    <p className="mt-1 font-display text-base font-bold text-white">
+                    <p className="mt-0.5 font-display text-base font-bold text-[var(--ink-primary)]">
                       {enData?.title ?? mission.title}
                     </p>
                   </div>
 
                   <ChevronDown
-                    className={`h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-[#2DD4BF]' : ''
+                    className={`h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-[var(--accent-primary)]' : ''
                     }`}
+                    aria-hidden="true"
                   />
                 </button>
 
@@ -330,8 +284,8 @@ export function JourneySection({ onPreviewProjectById }: JourneySectionProps) {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.25 }}
-                      className="overflow-hidden border-t border-slate-800/80 px-4 pb-5 pt-4"
+                      transition={{ duration: 0.22 }}
+                      className="overflow-hidden border-t border-[var(--border-hairline)] py-5 pl-3"
                     >
                       <MissionBriefingContent
                         mission={mission}

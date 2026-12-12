@@ -1,93 +1,262 @@
-import { motion } from 'framer-motion';
-import { ArrowDown } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUpRight, FileText } from 'lucide-react';
+import { useGithubStats } from '../context/GithubStatsContext';
 import { useLanguage } from '../context/LanguageContext';
-import { PROFILE } from '../data/profile';
+import certificadosData from '../data/certificados.json';
+import { EXPERIENCE, PROFILE } from '../data/profile';
+import { useBelemClock } from '../hooks/useBelemClock';
 import { UI_COPY } from '../i18n/translations';
-import { DevCard } from './DevCard';
+import { resolvePublicAsset } from '../utils/assetUrl';
 
-const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+function computeYearsDisplay(startYear: number, startMonth: number, decimalSep: string): string {
+  const now = new Date();
+  const totalMonths = Math.max(
+    1,
+    (now.getFullYear() - startYear) * 12 + (now.getMonth() + 1 - startMonth) + 1,
+  );
+  const years = totalMonths / 12;
+  return `${years.toFixed(1).replace('.', decimalSep)}+`;
+}
+
+function CountUpMetric({
+  target,
+  suffix = '',
+  className = '',
+}: {
+  target: number;
+  suffix?: string;
+  className?: string;
+}) {
+  const [display, setDisplay] = useState(target);
+  const hasAnimatedRef = useRef(false);
+  const elRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    setDisplay(target);
+    if (typeof window === 'undefined' || hasAnimatedRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const el = elRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    let rafId = 0;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting) || hasAnimatedRef.current) return;
+        hasAnimatedRef.current = true;
+        observer.disconnect();
+
+        const duration = 680;
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / duration);
+          // cubic-bezier(0.22, 1, 0.36, 1)-like easeOutQuart
+          const eased = 1 - Math.pow(1 - t, 3);
+          setDisplay(Math.round(target * eased));
+          if (t < 1) {
+            rafId = window.requestAnimationFrame(tick);
+          }
+        };
+        rafId = window.requestAnimationFrame(tick);
+      },
+      { threshold: 0.2 },
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [target]);
+
+  return (
+    <span ref={elRef} className={className}>
+      {`${display}${suffix}`}
+    </span>
+  );
+}
 
 export function Hero() {
   const { lang } = useLanguage();
+  const { stats } = useGithubStats();
+  const belemClock = useBelemClock();
   const copy = UI_COPY[lang].hero;
+
+  const [photoStep, setPhotoStep] = useState<0 | 1 | 2>(0);
+  const photoSrc =
+    photoStep === 0
+      ? resolvePublicAsset('/foto-perfil.png')
+      : resolvePublicAsset('/foto-perfil.webp');
+
+  const handlePhotoError = () => {
+    setPhotoStep((prev) => (prev < 2 ? ((prev + 1) as 0 | 1 | 2) : 2));
+  };
+
+  const totalCommits = stats.summary.totalCommits;
+  const totalCerts = certificadosData.length;
+  const expYearsLabel = computeYearsDisplay(
+    EXPERIENCE.startYear,
+    EXPERIENCE.startMonth,
+    lang === 'pt' ? ',' : '.',
+  );
 
   return (
     <section
       id="inicio"
-      className="relative z-10 scroll-mt-24 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-16"
+      className="relative z-10 scroll-mt-20 px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-20"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          {/* Coluna Esquerda: Boas-vindas & Identidade */}
-          <div className="lg:col-span-7">
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
-              className="font-mono text-xs text-slate-400"
-            >
-              {copy.terminalPrefix}
-            </motion.p>
+      <div className="mx-auto flex max-w-6xl flex-col gap-12">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Esquerda: Título editorial forte, resumo real e CTAs retangulares (2px) */}
+          <div className="flex flex-col items-start gap-5 pt-1 lg:col-span-7">
+            <div className="inline-flex items-center gap-2">
+              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--accent-primary)] opacity-35" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
+              </span>
+              <span className="font-mono text-xs font-medium tracking-[0.02em] text-[var(--ink-secondary)]">
+                {copy.badge}
+              </span>
+            </div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.06, ease: EASE_OUT_EXPO }}
-              className="mt-3 font-display text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.35rem]"
-            >
-              {`${copy.greetingPrefix} ${PROFILE.name}.`}
-            </motion.h1>
+            <h1 className="font-display text-[32px] leading-[1.12] font-extrabold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[44px] lg:text-[52px] lg:leading-[1.08] text-balance">
+              {copy.headline}
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.12, ease: EASE_OUT_EXPO }}
-              className="mt-3 font-display text-lg font-medium text-slate-200 sm:text-xl"
-            >
-              {copy.subtitle}
-            </motion.p>
+            <p className="max-w-prose text-base leading-[1.6] text-[var(--ink-secondary)] sm:text-[18px] sm:leading-[1.56] text-pretty">
+              {copy.subtitleLead}{' '}
+              <strong className="font-semibold text-[var(--ink-primary)]">
+                {PROFILE.name}
+              </strong>
+              {copy.subtitleMid}{' '}
+              <strong className="font-semibold text-[var(--ink-primary)]">SEDUC-PA</strong>{' '}
+              {copy.subtitleEnd}
+            </p>
 
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.18, ease: EASE_OUT_EXPO }}
-              className="mt-5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base"
-            >
-              {copy.description}
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.24, ease: EASE_OUT_EXPO }}
-              className="mt-8 flex flex-wrap items-center gap-3.5"
-            >
-              <a
-                href="#jornada"
-                className="group inline-flex items-center gap-2 rounded-xl bg-[#2DD4BF] px-5 py-3 text-sm font-bold text-[#04120C] transition-colors duration-200 hover:bg-[#5EEAD4] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#060A14]"
-              >
-                <span>{copy.primaryCta}</span>
-                <ArrowDown className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" />
-              </a>
-
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
                 href="#projetos"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-transparent px-5 py-3 text-sm font-semibold text-slate-100 transition-colors duration-200 hover:border-slate-500 hover:bg-[#0D1425]"
+                className="group inline-flex items-center justify-center gap-2 rounded-[2px] bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-semibold text-[var(--on-accent-primary)] transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
               >
+                <span>{copy.primaryCta}</span>
+                <ArrowDown
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </a>
+
+              <a
+                href={resolvePublicAsset('/curriculo.pdf')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-[2px] border border-[var(--border-hairline)] bg-transparent px-5 py-2.5 text-sm font-semibold text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--bg-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+              >
+                <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{copy.secondaryCta}</span>
               </a>
-            </motion.div>
+            </div>
           </div>
 
-          {/* Coluna Direita: Ficha de Operador (Dark Foil Developer Card) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.16, ease: EASE_OUT_EXPO }}
-            className="lg:col-span-5"
-          >
-            <DevCard />
-          </motion.div>
+          {/* Direita: Foto retangular limpa (2px) + legenda técnica */}
+          <div className="flex flex-col gap-2.5 lg:col-span-5">
+            <div className="overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-container)]">
+              {photoStep < 2 ? (
+                <img
+                  src={photoSrc}
+                  alt={copy.portraitAlt}
+                  loading="eager"
+                  decoding="async"
+                  onError={handlePhotoError}
+                  className="aspect-[4/3] w-full object-cover object-[50%_20%]"
+                />
+              ) : (
+                <div
+                  aria-label={PROFILE.name}
+                  className="flex aspect-[4/3] w-full items-center justify-center font-display text-4xl font-bold text-[var(--ink-primary)]"
+                >
+                  JP
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2">
+              <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-secondary)]">
+                <span className="font-medium text-[var(--ink-primary)]">{PROFILE.name}</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{belemClock}</span>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <a
+                  href={PROFILE.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-0.5 font-mono text-xs text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--accent-primary)]"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+                <a
+                  href={PROFILE.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-0.5 font-mono text-xs text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--accent-primary)]"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Faixa horizontal de métricas com divisórias de 1px */}
+        <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
+          <div className="flex flex-col gap-1 py-6 sm:pr-6">
+            <CountUpMetric
+              target={972}
+              className="font-display text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-[var(--accent-primary)] tabular-nums sm:text-[36px]"
+            />
+            <span className="font-mono text-xs font-medium tracking-[0.03em] text-[var(--ink-secondary)] uppercase">
+              {copy.metrics.schools}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-1 py-6 sm:px-6">
+            <CountUpMetric
+              target={totalCommits}
+              suffix="+"
+              className="font-display text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums sm:text-[36px]"
+            />
+            <span className="font-mono text-xs font-medium tracking-[0.03em] text-[var(--ink-secondary)] uppercase">
+              {copy.metrics.commits}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-1 py-6 sm:px-6">
+            <CountUpMetric
+              target={totalCerts}
+              className="font-display text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-[var(--accent-primary)] tabular-nums sm:text-[36px]"
+            />
+            <span className="font-mono text-xs font-medium tracking-[0.03em] text-[var(--ink-secondary)] uppercase">
+              {copy.metrics.certificates}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-1 py-6 sm:pl-6">
+            <span className="font-display text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums sm:text-[36px]">
+              {expYearsLabel}
+            </span>
+            <span className="font-mono text-xs font-medium tracking-[0.03em] text-[var(--ink-secondary)] uppercase">
+              {copy.metrics.years}
+            </span>
+          </div>
         </div>
       </div>
     </section>

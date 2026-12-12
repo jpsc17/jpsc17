@@ -1,72 +1,141 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import projectsData from './data/projects.json';
 import { GithubStatsProvider } from './context/GithubStatsContext';
 import { LanguageProvider } from './context/LanguageContext';
+import { ThemeProvider } from './context/ThemeContext';
 import type { Project } from './types/project';
-import { AmbientBackground } from './components/AmbientBackground';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { ProjectsSection } from './components/ProjectsSection';
-import { GithubMetricsSection } from './components/GithubMetricsSection';
-import { AboutStack } from './components/AboutStack';
-import { MilestonesSection } from './components/MilestonesSection';
 import { JourneySection } from './components/JourneySection';
-import { CertificatesSection } from './components/CertificatesSection';
+import { AiAssistantSection } from './components/AiAssistantSection';
+import { ProjectsSection } from './components/ProjectsSection';
+import { SkillsCertificatesSection } from './components/SkillsCertificatesSection';
+import { BeyondCodeSection } from './components/BeyondCodeSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { LivePreviewModal } from './components/LivePreviewModal';
+import { CaseStudyModal } from './components/CaseStudyModal';
+import { CommandPalette } from './components/CommandPalette';
+import { EditorialReveal } from './components/EditorialReveal';
 
 const projects = projectsData as Project[];
 
 export function App() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [caseStudyProject, setCaseStudyProject] = useState<Project | null>(null);
+  const [isCommandOpen, setIsCommandOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const handlePreviewProjectById = (projectId: string) => {
-    const found = projects.find((project) => project.id === projectId);
-    if (found) {
-      setActiveProject(found);
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message);
+    window.setTimeout(() => {
+      setToastMessage((prev) => (prev === message ? null : prev));
+    }, 2600);
+  }, []);
+
+  const handleOpenProject = useCallback((project: Project) => {
+    if (project.liveUrl) {
+      setActiveProject(project);
+    } else {
+      setCaseStudyProject(project);
     }
-  };
+  }, []);
+
+  const handlePreviewProjectById = useCallback(
+    (projectId: string) => {
+      const found = projects.find((project) => project.id === projectId);
+      if (found) {
+        handleOpenProject(found);
+      }
+    },
+    [handleOpenProject],
+  );
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setIsCommandOpen((prev) => !prev);
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
-      <LanguageProvider>
-        <GithubStatsProvider>
-          <div className="relative flex min-h-screen flex-col bg-[#060A14] text-slate-50">
-            <AmbientBackground />
-            <Navbar />
+      <ThemeProvider>
+        <LanguageProvider>
+          <GithubStatsProvider>
+            <div className="relative flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-200">
+              <Navbar onOpenCommandPalette={() => setIsCommandOpen(true)} />
 
-            <main className="w-full max-w-full flex-1 overflow-x-hidden">
-              <Hero />
+              <main className="w-full max-w-full flex-1 overflow-x-clip">
+                <Hero />
 
-              <AboutStack />
+                <EditorialReveal>
+                  <JourneySection onPreviewProjectById={handlePreviewProjectById} />
+                </EditorialReveal>
 
-              <MilestonesSection />
+                <EditorialReveal>
+                  <AiAssistantSection />
+                </EditorialReveal>
 
-              <JourneySection onPreviewProjectById={handlePreviewProjectById} />
+                <EditorialReveal>
+                  <ProjectsSection
+                    projects={projects}
+                    onPreviewProject={(project) => setActiveProject(project)}
+                    onViewArchitecture={(project) => setCaseStudyProject(project)}
+                  />
+                </EditorialReveal>
 
-              <ProjectsSection
-                projects={projects}
-                onPreviewProject={(project) => setActiveProject(project)}
+                <EditorialReveal>
+                  <SkillsCertificatesSection />
+                </EditorialReveal>
+
+                <EditorialReveal>
+                  <BeyondCodeSection />
+                </EditorialReveal>
+
+                <EditorialReveal>
+                  <ContactSection />
+                </EditorialReveal>
+              </main>
+
+              <Footer />
+
+              <LivePreviewModal
+                project={activeProject}
+                onClose={() => setActiveProject(null)}
               />
 
-              <GithubMetricsSection />
+              <CaseStudyModal
+                project={caseStudyProject}
+                onClose={() => setCaseStudyProject(null)}
+              />
 
-              <CertificatesSection />
+              <CommandPalette
+                isOpen={isCommandOpen}
+                onClose={() => setIsCommandOpen(false)}
+                projects={projects}
+                onSelectProject={handleOpenProject}
+                onNotify={showToast}
+              />
 
-              <ContactSection />
-            </main>
-
-            <Footer />
-
-            <LivePreviewModal
-              project={activeProject}
-              onClose={() => setActiveProject(null)}
-            />
-          </div>
-        </GithubStatsProvider>
-      </LanguageProvider>
+              {toastMessage && (
+                <div
+                  role="status"
+                  className="fixed right-5 bottom-5 z-50 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--ink-primary)] px-4 py-2 font-mono text-xs text-[var(--bg-surface)]"
+                >
+                  {toastMessage}
+                </div>
+              )}
+            </div>
+          </GithubStatsProvider>
+        </LanguageProvider>
+      </ThemeProvider>
     </MotionConfig>
   );
 }

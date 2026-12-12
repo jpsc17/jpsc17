@@ -1,27 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { motion } from 'framer-motion';
-import {
-  Check,
-  CheckCircle2,
-  Copy,
-  ExternalLink,
-  FileText,
-  Github,
-  Linkedin,
-  Loader2,
-  Mail,
-  Send,
-} from 'lucide-react';
+import { ArrowUpRight, Check, CheckCircle2, Copy, Loader2, Send } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { PROFILE } from '../data/profile';
 import { UI_COPY } from '../i18n/translations';
 import { resolvePublicAsset } from '../utils/assetUrl';
 
-/**
- * Opcional: preencha com sua chave pública do Web3Forms (https://web3forms.com)
- * ou defina VITE_WEB3FORMS_ACCESS_KEY no ambiente. Quando vazio, o formulário
- * abre o cliente de e-mail diretamente para jppsc2005@gmail.com.
- */
 const WEB3FORMS_ACCESS_KEY =
   (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined)?.trim() || '';
 
@@ -105,207 +88,194 @@ export function ContactSection() {
   return (
     <section
       id="contato"
-      className="relative z-10 scroll-mt-24 border-t border-slate-800/80 bg-[#080E1C]/85 py-20 sm:py-28"
+      className="relative z-10 scroll-mt-20 border-t border-[var(--border-hairline)] px-4 py-16 sm:px-6 sm:py-20"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.5 }}
-          className="rounded-2xl border border-slate-800/90 bg-[#0D1425]/90 p-7 sm:p-10"
-        >
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-            {/* Coluna Esquerda: Resumo + Ações Diretas */}
-            <div className="space-y-6 lg:col-span-5">
-              <div>
-                <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                  {copy.heading}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-                  {copy.description}
-                </p>
-              </div>
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 lg:grid-cols-12">
+        {/* Esquerda: Chamada direta + fuso aberto (UTC-3) + ações */}
+        <div className="flex flex-col gap-6 lg:col-span-5">
+          <div className="flex flex-col gap-2">
+            <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)]">
+              {copy.eyebrow}
+            </span>
+            <h2 className="font-display text-[28px] leading-[1.2] font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[36px] text-balance">
+              {copy.heading}
+            </h2>
+            <p className="mt-1 text-[15px] leading-relaxed text-[var(--ink-secondary)] text-pretty">
+              {copy.description}
+            </p>
+          </div>
 
-              <div className="space-y-3">
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-700/80 bg-[#060A14]/90 px-4 py-3 text-left transition-colors hover:border-[#00E599]/50 cursor-pointer"
-                >
-                  <div className="min-w-0">
-                    <span className="block font-mono text-[10px] tracking-wider text-slate-400 uppercase">
-                      {copy.copyEmailTitle}
-                    </span>
-                    <span className="block truncate font-mono text-xs font-medium text-slate-100 sm:text-sm">
-                      {PROFILE.email}
-                    </span>
-                  </div>
-                  <span className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#00E599]/15 text-[#00E599]">
-                    {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                  </span>
-                </button>
+          <div className="border-l-2 border-l-[var(--accent-primary)] pl-4">
+            <span className="font-mono text-xs leading-relaxed text-[var(--ink-primary)]">
+              {copy.timezoneNote}
+            </span>
+          </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <a
-                    href={PROFILE.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-500/35 bg-sky-500/15 px-3.5 py-3 text-xs font-bold text-sky-300 transition-colors hover:bg-sky-500/25"
-                  >
-                    <Linkedin className="h-4 w-4 shrink-0" />
-                    <span>LinkedIn</span>
-                    <ExternalLink className="h-3 w-3 shrink-0" />
-                  </a>
-
-                  <a
-                    href={PROFILE.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-3 text-xs font-bold text-slate-200 transition-colors hover:border-slate-500 hover:bg-slate-800 hover:text-white"
-                  >
-                    <Github className="h-4 w-4 shrink-0" />
-                    <span>GitHub</span>
-                    <ExternalLink className="h-3 w-3 shrink-0" />
-                  </a>
-
-                  <a
-                    href={`mailto:${PROFILE.email}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00E599] px-3.5 py-3 text-xs font-bold text-[#04120C] transition-colors hover:bg-[#19F0A6]"
-                  >
-                    <Mail className="h-4 w-4 shrink-0" />
-                    <span>{copy.emailButton}</span>
-                  </a>
-
-                  <a
-                    href={resolvePublicAsset('/curriculo.pdf')}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-3 text-xs font-bold text-slate-200 transition-colors hover:border-[#2DD4BF]/50 hover:bg-slate-800 hover:text-white"
-                  >
-                    <FileText className="h-4 w-4 shrink-0" />
-                    <span>{copy.resumeButton}</span>
-                    <ExternalLink className="h-3 w-3 shrink-0" />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* Coluna Direita: Formulário Minimalista de Contato */}
-            <form
-              onSubmit={handleSubmit}
-              className="rounded-xl border border-slate-800/90 bg-[#060A14]/75 p-5 sm:p-6 lg:col-span-7"
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={handleCopy}
+              title={PROFILE.email}
+              className="inline-flex items-center justify-center gap-2 rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 font-mono text-xs font-medium text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--bg-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
             >
-              <div className="mb-4">
-                <h3 className="font-display text-lg font-bold text-white">{copy.formTitle}</h3>
-                <p className="mt-1 text-xs text-slate-400">{copy.formSubtitle}</p>
-              </div>
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span className="text-[var(--accent-primary)]">{copy.copiedLabel}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5 text-[var(--ink-secondary)]" aria-hidden="true" />
+                  <span>{copy.copyEmailTitle}</span>
+                </>
+              )}
+            </button>
 
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="contact-name"
-                    className="mb-1.5 block font-mono text-[11px] font-medium text-slate-300 uppercase"
-                  >
-                    {copy.nameLabel}
-                  </label>
-                  <input
-                    id="contact-name"
-                    name="name"
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(event) => {
-                      setName(event.target.value);
-                      if (submitStatus !== 'idle') setSubmitStatus('idle');
-                    }}
-                    placeholder={copy.namePlaceholder}
-                    className="w-full rounded-xl border border-slate-800 bg-[#0D1425] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-[#2DD4BF]/60 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]/20"
-                  />
-                </div>
+            <a
+              href={resolvePublicAsset('/curriculo.pdf')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-0.5 font-mono text-xs text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]"
+            >
+              <span>{copy.resumeButton}</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
 
-                <div>
-                  <label
-                    htmlFor="contact-email"
-                    className="mb-1.5 block font-mono text-[11px] font-medium text-slate-300 uppercase"
-                  >
-                    {copy.emailLabel}
-                  </label>
-                  <input
-                    id="contact-email"
-                    name="email"
-                    type="email"
-                    required
-                    value={senderEmail}
-                    onChange={(event) => {
-                      setSenderEmail(event.target.value);
-                      if (submitStatus !== 'idle') setSubmitStatus('idle');
-                    }}
-                    placeholder={copy.emailPlaceholder}
-                    className="w-full rounded-xl border border-slate-800 bg-[#0D1425] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-[#2DD4BF]/60 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]/20"
-                  />
-                </div>
-              </div>
+            <a
+              href={PROFILE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-0.5 font-mono text-xs text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]"
+            >
+              <span>GitHub</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
 
-              <div className="mt-3.5">
-                <label
-                  htmlFor="contact-message"
-                  className="mb-1.5 block font-mono text-[11px] font-medium text-slate-300 uppercase"
-                >
-                  {copy.messageLabel}
-                </label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={4}
+            <a
+              href={PROFILE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-0.5 font-mono text-xs text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]"
+            >
+              <span>LinkedIn</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          </div>
+        </div>
+
+        {/* Direita: Formulário editorial minimalista com apenas bottom-border 1px */}
+        <div className="lg:col-span-7">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <label className="flex flex-col gap-1">
+                <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--ink-secondary)] uppercase">
+                  {copy.nameLabel}
+                </span>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
                   required
-                  value={message}
+                  value={name}
                   onChange={(event) => {
-                    setMessage(event.target.value);
+                    setName(event.target.value);
                     if (submitStatus !== 'idle') setSubmitStatus('idle');
                   }}
-                  placeholder={copy.messagePlaceholder}
-                  className="w-full resize-none rounded-xl border border-slate-800 bg-[#0D1425] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-[#2DD4BF]/60 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]/20"
+                  placeholder={copy.namePlaceholder}
+                  className="w-full rounded-none border-0 border-b border-[var(--border-hairline)] bg-transparent px-0 py-2 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none"
                 />
-              </div>
+              </label>
 
-              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <button
-                  type="submit"
-                  disabled={submitStatus === 'sending'}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2DD4BF] px-5 py-2.5 text-xs font-bold text-[#04120C] transition-colors hover:bg-[#5EEAD4] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer sm:text-sm"
-                >
-                  {submitStatus === 'sending' ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>{copy.submitSending}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-4 w-4" />
-                      <span>{copy.submitIdle}</span>
-                    </>
-                  )}
-                </button>
+              <label className="flex flex-col gap-1">
+                <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--ink-secondary)] uppercase">
+                  {copy.emailLabel}
+                </span>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  required
+                  value={senderEmail}
+                  onChange={(event) => {
+                    setSenderEmail(event.target.value);
+                    if (submitStatus !== 'idle') setSubmitStatus('idle');
+                  }}
+                  placeholder={copy.emailPlaceholder}
+                  className="w-full rounded-none border-0 border-b border-[var(--border-hairline)] bg-transparent px-0 py-2 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none"
+                />
+              </label>
+            </div>
 
+            <label className="flex flex-col gap-1">
+              <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--ink-secondary)] uppercase">
+                {copy.messageLabel}
+              </span>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows={3}
+                required
+                value={message}
+                onChange={(event) => {
+                  setMessage(event.target.value);
+                  if (submitStatus !== 'idle') setSubmitStatus('idle');
+                }}
+                placeholder={copy.messagePlaceholder}
+                className="w-full resize-none rounded-none border-0 border-b border-[var(--border-hairline)] bg-transparent px-0 py-2 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none"
+              />
+            </label>
+
+            <div className="flex flex-col-reverse items-start justify-between gap-3 pt-1 sm:flex-row sm:items-center">
+              <div className="min-h-5">
                 {submitStatus === 'sent' && (
-                  <p className="inline-flex items-center gap-1.5 font-mono text-xs text-[#00E599]">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <p className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--accent-primary)]">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{copy.submitSuccess}</span>
                   </p>
                 )}
 
                 {submitStatus === 'mailto' && (
-                  <p className="font-mono text-xs text-slate-300">{copy.submitMailtoFallback}</p>
+                  <p className="font-mono text-xs text-[var(--ink-secondary)]">
+                    {copy.submitMailtoFallback}
+                  </p>
                 )}
 
                 {submitStatus === 'error' && (
-                  <p className="font-mono text-xs text-amber-300">{copy.submitError}</p>
+                  <p className="font-mono text-xs text-[var(--accent-amber)]">
+                    {copy.submitError}
+                  </p>
                 )}
               </div>
-            </form>
-          </div>
-        </motion.div>
+
+              <button
+                type="submit"
+                disabled={submitStatus === 'sending'}
+                className="inline-flex items-center justify-center gap-2 rounded-[2px] bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-semibold text-[var(--on-accent-primary)] transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+              >
+                {submitStatus === 'sending' ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>{copy.submitSending}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{copy.submitIdle}</span>
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   );
