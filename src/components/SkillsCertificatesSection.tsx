@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Calendar, ChevronDown, ChevronUp, ExternalLink, Search, ShieldCheck, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  ArrowUpRight,
+  Calendar,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  Search,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import ciscoLogo from '../assets/institutions/cisco.png';
 import dioLogo from '../assets/institutions/dio.png';
 import { useLanguage } from '../context/LanguageContext';
@@ -28,6 +37,7 @@ type CertificateIssuer = 'Cisco' | 'DIO';
 
 interface CategorizedCertificate extends RawCertificate {
   id: string;
+  originalIndex: number;
   category: CertificateCategory;
   issuer: CertificateIssuer;
   issuerLogo: string;
@@ -102,7 +112,7 @@ const CATEGORIES: CategoryFilter[] = [
 ];
 
 const ISSUERS: IssuerFilter[] = ['Todos', 'Cisco', 'DIO'];
-const INITIAL_VISIBLE_CERTS = 8;
+const INITIAL_VISIBLE_CERTS = 6;
 const FEATURED_CERT_INDICES = [0, 1, 2, 3, 31, 38];
 
 const NETWORK_SECURITY_PATTERN = /\b(cisco|network|security|redes|segurança)\b/i;
@@ -130,18 +140,29 @@ function detectIssuer(cert: RawCertificate): {
     : { issuer: 'DIO', issuerLogo: dioLogo };
 }
 
-const CERTIFICATES: CategorizedCertificate[] = (certificadosData as RawCertificate[]).map(
+const RAW_CERTIFICATES: CategorizedCertificate[] = (certificadosData as RawCertificate[]).map(
   (cert, index) => {
     const { issuer, issuerLogo } = detectIssuer(cert);
     return {
       ...cert,
       id: `cert-${index}`,
+      originalIndex: index,
       category: categorizeCertificate(cert.titulo),
       issuer,
       issuerLogo,
     };
   },
 );
+
+// Garante os 6 destaques estratégicos (2 Cisco + Dados/IA + Python + Node.js) na abertura inicial
+const CERTIFICATES: CategorizedCertificate[] = (() => {
+  const featuredSet = new Set(FEATURED_CERT_INDICES);
+  const featured = FEATURED_CERT_INDICES.map((idx) => RAW_CERTIFICATES[idx]).filter(
+    (item): item is CategorizedCertificate => Boolean(item),
+  );
+  const rest = RAW_CERTIFICATES.filter((item) => !featuredSet.has(item.originalIndex));
+  return [...featured, ...rest];
+})();
 
 function CertificateFallbackCover({
   cert,
@@ -159,15 +180,19 @@ function CertificateFallbackCover({
         compact ? 'px-4' : 'px-6'
       }`}
     >
-      <img
-        src={cert.issuerLogo}
-        alt={cert.issuer}
-        loading="lazy"
-        decoding="async"
-        className={`rounded-[2px] bg-white object-contain ${
+      <div
+        className={`flex items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-white/90 dark:bg-[#E6F0EC]/90 ${
           compact ? 'h-10 w-10 p-1.5' : 'h-16 w-16 p-2'
         }`}
-      />
+      >
+        <img
+          src={cert.issuerLogo}
+          alt={cert.issuer}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-contain"
+        />
+      </div>
       <div
         className={`inline-flex items-center gap-1.5 font-mono font-medium text-[var(--accent-primary)] ${
           compact ? 'mt-2 text-[11px]' : 'mt-3 text-xs'
@@ -189,6 +214,7 @@ function CertificateFallbackCover({
 
 export function SkillsCertificatesSection() {
   const { lang } = useLanguage();
+  const prefersReduced = useReducedMotion();
   const scCopy = UI_COPY[lang].skillsCerts;
   const metricsCopy = UI_COPY[lang].metrics;
   const certCopy = UI_COPY[lang].certificates;
@@ -199,14 +225,6 @@ export function SkillsCertificatesSection() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedCert, setSelectedCert] = useState<CategorizedCertificate | null>(null);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
-
-  const featuredCertificates = useMemo(
-    () =>
-      FEATURED_CERT_INDICES.map((index) => CERTIFICATES[index]).filter(
-        (item): item is CategorizedCertificate => Boolean(item),
-      ),
-    [],
-  );
 
   const categoryCounts = useMemo(() => {
     const counts: Record<CategoryFilter, number> = {
@@ -293,7 +311,7 @@ export function SkillsCertificatesSection() {
           </p>
         </div>
 
-        {/* 1. Habilidades em 4 colunas editoriais abertas (sem caixas arredondadas) */}
+        {/* 1. Habilidades em 4 colunas editoriais abertas */}
         <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] sm:grid-cols-2 lg:grid-cols-4 lg:divide-y-0 lg:divide-x">
           {SKILL_AREAS.map((area, idx) => {
             const areaCopy = metricsCopy.skillAreas[idx];
@@ -327,7 +345,7 @@ export function SkillsCertificatesSection() {
           })}
         </div>
 
-        {/* 2. Certificações (51 reais) em formato lista/tabela editorial filtrável */}
+        {/* 2. Certificações (51 reais) em Grade Visual Editorial (resgate v1 + estética v2) */}
         <div id="certificados" className="scroll-mt-24 flex flex-col gap-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -345,81 +363,25 @@ export function SkillsCertificatesSection() {
                 href={`${PROFILE.linkedinUrl}details/certifications/`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--accent-primary)] underline-offset-4 hover:underline"
+                className="group inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--accent-primary)] underline-offset-4 hover:underline"
               >
                 <span>{certCopy.viewLinkedin}</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
               </a>
             </div>
           </div>
 
-          {/* Destaques Visuais (6 principais: 2 Cisco + IA/Dados + Python + Node.js) */}
-          <div className="flex flex-col gap-3 border-y border-[var(--border-hairline)] py-6">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-              <h4 className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)] uppercase">
-                {scCopy.highlightsTitle}
-              </h4>
-              <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-                {scCopy.highlightsSubtitle}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {featuredCertificates.map((cert) => {
-                const showRealImage = Boolean(cert.imagem) && !brokenImages[cert.id];
-                return (
-                  <button
-                    key={cert.id}
-                    type="button"
-                    onClick={() => setSelectedCert(cert)}
-                    className="group flex flex-col overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-low)] text-left transition-colors hover:border-[var(--accent-primary)] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-primary)]"
-                  >
-                    <div className="aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-                      {showRealImage && cert.imagem ? (
-                        <img
-                          src={cert.imagem}
-                          alt={cert.titulo}
-                          loading="lazy"
-                          decoding="async"
-                          onError={() =>
-                            setBrokenImages((prev) => ({ ...prev, [cert.id]: true }))
-                          }
-                          className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <div className="h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.03]">
-                          <CertificateFallbackCover cert={cert} compact />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-1 flex-col justify-between gap-1.5 p-3.5">
-                      <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                        <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)]">
-                          <img
-                            src={cert.issuerLogo}
-                            alt={cert.issuer}
-                            loading="lazy"
-                            className="h-4 w-4 rounded-[2px] bg-white object-contain p-0.5"
-                          />
-                          {cert.issuer}
-                        </span>
-                        <span className="text-[var(--ink-muted)] tabular-nums">{cert.data}</span>
-                      </div>
-                      <span className="line-clamp-2 font-display text-sm font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
-                        {cert.titulo}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Controles de Filtro: Categoria + Emissor na Linha 1, Busca Ampla na Linha 2 */}
-          <div className="flex flex-col gap-3.5">
+          {/* Filtros: Linha 1 Categoria (drag horizontal no mobile + layoutId) + Emissor; Linha 2 Busca Ampla */}
+          <div className="flex flex-col gap-3.5 border-t border-[var(--border-hairline)] pt-5">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={scCopy.categoryFilterAria}>
+              <div
+                className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+                role="tablist"
+                aria-label={scCopy.categoryFilterAria}
+              >
                 {CATEGORIES.map((category) => {
                   const isActive = selectedCategory === category;
                   return (
@@ -432,14 +394,24 @@ export function SkillsCertificatesSection() {
                         setSelectedCategory(category);
                         setIsExpanded(false);
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 font-mono text-xs transition-colors duration-150 cursor-pointer ${
+                      className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 font-mono text-xs transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                         isActive
-                          ? 'bg-[var(--ink-primary)] text-[var(--bg-surface)]'
+                          ? 'text-[var(--bg-surface)]'
                           : 'border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                       }`}
                     >
-                      <span>{certCopy.categories[category]}</span>
-                      <span className="opacity-70 tabular-nums">{categoryCounts[category]}</span>
+                      {isActive && (
+                        <motion.span
+                          layoutId={prefersReduced ? undefined : 'certs-category-pill'}
+                          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                          className="absolute inset-0 z-0 rounded-[2px] bg-[var(--ink-primary)]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="relative z-10">{certCopy.categories[category]}</span>
+                      <span className="relative z-10 opacity-75 tabular-nums">
+                        {categoryCounts[category]}
+                      </span>
                     </button>
                   );
                 })}
@@ -458,7 +430,7 @@ export function SkillsCertificatesSection() {
                       type="button"
                       aria-pressed={isActive}
                       onClick={() => setSelectedIssuer(issuer)}
-                      className={`px-2.5 py-1 font-mono text-xs transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1.5 font-mono text-xs transition-colors cursor-pointer ${
                         idx > 0 ? 'border-l border-[var(--border-hairline)]' : ''
                       } ${
                         isActive
@@ -503,71 +475,79 @@ export function SkillsCertificatesSection() {
             </div>
           </div>
 
-          {/* Lista / Tabela Editorial */}
+          {/* Grade Visual de Certificados (6 iniciais -> Ver todos 51) */}
           {visibleCertificates.length > 0 ? (
             <>
-              <div className="overflow-x-auto border-y border-[var(--border-hairline)]">
-                <table className="w-full border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-[var(--border-hairline)] font-mono text-[11px] font-medium tracking-[0.04em] text-[var(--ink-muted)] uppercase">
-                      <th className="py-3 pr-4">{scCopy.tableHeaders.title}</th>
-                      <th className="py-3 px-3">{scCopy.tableHeaders.issuer}</th>
-                      <th className="hidden py-3 px-3 md:table-cell">
-                        {scCopy.tableHeaders.category}
-                      </th>
-                      <th className="py-3 pl-3 text-right">{scCopy.tableHeaders.date}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
-                    {visibleCertificates.map((cert) => (
-                      <tr
-                        key={cert.id}
-                        onClick={() => setSelectedCert(cert)}
-                        onKeyDown={(event) => {
-                          if (event.key === 'Enter' || event.key === ' ') {
-                            event.preventDefault();
-                            setSelectedCert(cert);
-                          }
-                        }}
-                        tabIndex={0}
-                        role="button"
-                        aria-label={`${cert.titulo} — ${cert.issuer} (${cert.data})`}
-                        className="group transition-colors duration-150 hover:bg-[var(--bg-surface-container)]/55 focus-visible:bg-[var(--bg-surface-container)] focus-visible:outline-none cursor-pointer"
-                      >
-                        <td className="py-3.5 pr-4 font-medium text-[var(--ink-primary)] group-hover:text-[var(--accent-primary)]">
-                          {cert.titulo}
-                        </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-2 font-mono text-xs text-[var(--ink-secondary)]">
-                            <img
-                              src={cert.issuerLogo}
-                              alt={cert.issuer}
-                              loading="lazy"
-                              decoding="async"
-                              className="h-4 w-4 rounded-[2px] bg-white object-contain"
-                            />
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {visibleCertificates.map((cert) => {
+                  const showRealImage = Boolean(cert.imagem) && !brokenImages[cert.id];
+                  return (
+                    <button
+                      key={cert.id}
+                      type="button"
+                      onClick={() => setSelectedCert(cert)}
+                      aria-label={`${cert.titulo} — ${cert.issuer} (${cert.data})`}
+                      className="group flex flex-col overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left transition-colors duration-150 hover:border-[var(--accent-primary)] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-primary)]"
+                    >
+                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-surface-low)]">
+                        {showRealImage && cert.imagem ? (
+                          <img
+                            src={cert.imagem}
+                            alt={cert.titulo}
+                            loading="lazy"
+                            decoding="async"
+                            onError={() =>
+                              setBrokenImages((prev) => ({ ...prev, [cert.id]: true }))
+                            }
+                            className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.03]">
+                            <CertificateFallbackCover cert={cert} compact />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-1 flex-col justify-between gap-2 p-4">
+                        <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)]">
+                            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-white/90 p-0.5 dark:bg-[#E6F0EC]/90">
+                              <img
+                                src={cert.issuerLogo}
+                                alt={cert.issuer}
+                                loading="lazy"
+                                className="h-full w-full object-contain"
+                              />
+                            </span>
                             <span>{cert.issuer}</span>
                           </span>
-                        </td>
-                        <td className="hidden py-3.5 px-3 font-mono text-xs text-[var(--ink-secondary)] md:table-cell whitespace-nowrap">
-                          {certCopy.categories[cert.category]}
-                        </td>
-                        <td className="py-3.5 pl-3 text-right font-mono text-xs text-[var(--ink-secondary)] tabular-nums whitespace-nowrap">
-                          {cert.data}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                          <span className="text-[var(--ink-muted)] tabular-nums">{cert.data}</span>
+                        </div>
+
+                        <span className="line-clamp-2 font-display text-sm font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
+                          {cert.titulo}
+                        </span>
+
+                        <div className="flex items-center justify-between pt-1 font-mono text-[11px] text-[var(--ink-secondary)]">
+                          <span className="truncate">{certCopy.categories[cert.category]}</span>
+                          <ArrowUpRight
+                            className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-primary)]"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
 
               {canExpand && (
-                <div className="flex justify-center pt-1">
+                <div className="flex justify-center pt-2">
                   <button
                     type="button"
                     aria-expanded={isExpanded}
                     onClick={() => setIsExpanded((prev) => !prev)}
-                    className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--border-hairline)] px-5 py-2.5 font-mono text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-container)] cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-2.5 font-mono text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
                   >
                     {isExpanded ? (
                       <>
@@ -614,7 +594,7 @@ export function SkillsCertificatesSection() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={() => setSelectedCert(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
           >
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -622,7 +602,7 @@ export function SkillsCertificatesSection() {
               exit={{ opacity: 0, y: 12 }}
               transition={{ duration: 0.22 }}
               onClick={(event) => event.stopPropagation()}
-              className="relative w-full max-w-2xl overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6"
+              className="relative w-full max-w-2xl overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6"
             >
               <button
                 type="button"
@@ -633,7 +613,7 @@ export function SkillsCertificatesSection() {
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
 
-              {selectedCert.imagem ? (
+              {selectedCert.imagem && !brokenImages[selectedCert.id] ? (
                 <img
                   src={selectedCert.imagem}
                   alt={selectedCert.titulo}
@@ -648,13 +628,15 @@ export function SkillsCertificatesSection() {
               <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div className="min-w-0">
                   <div className="mb-1.5 inline-flex items-center gap-2 font-mono text-xs text-[var(--ink-secondary)]">
-                    <img
-                      src={selectedCert.issuerLogo}
-                      alt={selectedCert.issuer}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-4 w-4 rounded-[2px] bg-white object-contain"
-                    />
+                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-white/90 p-0.5 dark:bg-[#E6F0EC]/90">
+                      <img
+                        src={selectedCert.issuerLogo}
+                        alt={selectedCert.issuer}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-contain"
+                      />
+                    </span>
                     <span className="font-semibold text-[var(--ink-primary)]">
                       {selectedCert.issuer}
                     </span>

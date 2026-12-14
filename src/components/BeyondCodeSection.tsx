@@ -9,6 +9,7 @@ import { useBelemClock } from '../hooks/useBelemClock';
 import { formatExperienceDuration, UI_COPY } from '../i18n/translations';
 import { resolvePublicAsset } from '../utils/assetUrl';
 import { calculateAge } from '../utils/dateUtils';
+import { GithubEditorialSection } from './GithubEditorialSection';
 
 interface SpotifyTrackState {
   isPlaying: boolean;
@@ -20,14 +21,6 @@ interface SpotifyTrackState {
 
 const SPOTIFY_ENDPOINT =
   (import.meta.env.VITE_SPOTIFY_API_URL as string | undefined)?.trim() || '/api/spotify';
-
-const HEATMAP_CELL_COLORS: Record<number, string> = {
-  0: 'bg-[var(--bg-surface-container)]',
-  1: 'bg-[var(--teal-tint)] opacity-60',
-  2: 'bg-[var(--teal-tint)]',
-  3: 'bg-[var(--accent-primary)] opacity-75',
-  4: 'bg-[var(--accent-primary)]',
-};
 
 export function BeyondCodeSection() {
   const { lang } = useLanguage();
@@ -95,8 +88,6 @@ export function BeyondCodeSection() {
     lang,
   );
 
-  // Últimos 24 dias reais da matriz semanal do GitHub para compor a grade compacta
-  const recentDays = stats.calendarWeeks.flat().slice(-24);
   const topLanguages = stats.languages.slice(0, 4);
 
   return (
@@ -142,7 +133,7 @@ export function BeyondCodeSection() {
             <div className="grid grid-cols-1 gap-8 border-t border-[var(--border-hairline)] pt-6 md:grid-cols-2">
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-white p-1.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-white/90 p-1.5 dark:bg-[#E6F0EC]/90">
                     <img
                       src={seducLogo}
                       alt="SEDUC-PA"
@@ -296,40 +287,21 @@ export function BeyondCodeSection() {
               </span>
             </div>
 
-            {/* Faixa GitHub real (@jpsc17) */}
-            <div id="github" className="scroll-mt-24 flex flex-col gap-4 py-4">
+            {/* Resumo Live Sync GitHub com link para o painel completo logo abaixo */}
+            <div className="flex flex-col gap-3 py-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-display text-base font-bold text-[var(--ink-primary)]">
                   {copy.github.heading}
                 </span>
                 <a
-                  href={PROFILE.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--accent-primary)] tabular-nums hover:underline underline-offset-4"
+                  href="#github"
+                  className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--accent-primary)] tabular-nums underline-offset-4 hover:underline"
                 >
                   <span>{`@${stats.username} · ${stats.summary.totalCommits}+ ${copy.github.commitsUnit}`}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
 
-              {/* 24 dias reais em tons de Teal */}
-              <div
-                className="grid grid-cols-12 gap-1.5"
-                aria-label={`${copy.github.heading}: ${stats.summary.totalContributions}`}
-              >
-                {recentDays.map((day) => (
-                  <div
-                    key={day.date}
-                    title={`${day.date}: ${day.count}`}
-                    className={`h-4 rounded-[2px] ${
-                      HEATMAP_CELL_COLORS[day.level] ?? HEATMAP_CELL_COLORS[0]
-                    }`}
-                  />
-                ))}
-              </div>
-
-              {/* Métricas resumo + barra real de linguagens */}
               <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[var(--ink-secondary)] tabular-nums">
                 <span>{`${stats.summary.totalRepos} ${copy.github.reposLabel}`}</span>
                 <span>{`${stats.summary.bestStreak} ${copy.github.daysUnit} (${copy.github.streakLabel})`}</span>
@@ -378,36 +350,26 @@ export function BeyondCodeSection() {
           </div>
         </div>
 
-        {/* Base: Faixa editorial dos 3 marcos com datas e fotos reais */}
+        {/* Painel Completo de Métricas do GitHub (v1 resgatado em estética editorial) */}
+        <GithubEditorialSection />
+
+        {/* Base: Faixa editorial dos 3 marcos com proporção travada 16/10 e artes alinhadas */}
         <div id="marcos" className="scroll-mt-24 flex flex-col gap-6 pt-2">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             {milestones.items.map((item) => {
-              const isSeducLogo = item.id === 'apresentacao-sgep';
               const badge = copy.milestoneBadges[item.id] ?? item.date;
 
               return (
-                <article key={item.id} className="flex flex-col gap-3">
-                  {isSeducLogo ? (
-                    <div className="flex aspect-[16/10] w-full items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-white p-6">
-                      <img
-                        src={seducLogo}
-                        alt={item.imageAlt}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full max-h-24 w-auto object-contain"
-                      />
-                    </div>
-                  ) : (
-                    <div className="overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-container)]">
-                      <img
-                        src={resolvePublicAsset(item.image)}
-                        alt={item.imageAlt}
-                        loading="lazy"
-                        decoding="async"
-                        className="aspect-[16/10] w-full object-cover object-top"
-                      />
-                    </div>
-                  )}
+                <article key={item.id} className="group flex flex-col gap-3">
+                  <div className="aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-container)]">
+                    <img
+                      src={item.image ? resolvePublicAsset(item.image) : seducLogo}
+                      alt={item.imageAlt}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  </div>
 
                   <div className="flex flex-col items-start gap-1">
                     <span className="rounded-[2px] bg-[var(--amber-tint)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--on-amber-tint)]">

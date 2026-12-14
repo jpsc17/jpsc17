@@ -18,6 +18,8 @@ import { LivePreviewModal } from './components/LivePreviewModal';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { CommandPalette } from './components/CommandPalette';
 import { EditorialReveal } from './components/EditorialReveal';
+import { KineticMarquee } from './components/KineticMarquee';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
 
 const projects = projectsData as Project[];
 
@@ -69,11 +71,17 @@ export function App() {
       <ThemeProvider>
         <LanguageProvider>
           <GithubStatsProvider>
-            <div className="relative flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-200">
+            <div className="bg-tech-grid relative flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-200">
+              <div
+                aria-hidden="true"
+                className="bg-editorial-noise pointer-events-none fixed inset-0 z-0"
+              />
+              <ScrollProgressBar />
               <Navbar onOpenCommandPalette={() => setIsCommandOpen(true)} />
 
-              <main className="w-full max-w-full flex-1 overflow-x-clip">
+              <main className="relative z-10 w-full max-w-full flex-1 overflow-x-clip">
                 <Hero />
+                <KineticMarquee />
 
                 <EditorialReveal>
                   <JourneySection onPreviewProjectById={handlePreviewProjectById} />

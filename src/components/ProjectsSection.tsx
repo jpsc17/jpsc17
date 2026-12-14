@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_COPY } from '../i18n/translations';
 import type { Project, ProjectCategory } from '../types/project';
+import { ParallaxWatermark } from './ParallaxWatermark';
 import { ProjectCard } from './ProjectCard';
 
 interface ProjectsSectionProps {
@@ -23,6 +24,7 @@ export function ProjectsSection({
   onViewArchitecture,
 }: ProjectsSectionProps) {
   const { lang } = useLanguage();
+  const prefersReduced = useReducedMotion();
   const copy = UI_COPY[lang].projects;
 
   const [selectedCategory, setSelectedCategory] = useState<FilterOption>('Todos');
@@ -100,9 +102,11 @@ export function ProjectsSection({
   return (
     <section
       id="projetos"
-      className="relative z-10 scroll-mt-20 border-t border-[var(--border-hairline)] px-4 py-16 sm:px-6 sm:py-20"
+      className="relative z-10 scroll-mt-20 overflow-x-clip border-t border-[var(--border-hairline)] px-4 py-16 sm:px-6 sm:py-20"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-8">
+      <ParallaxWatermark text={lang === 'en' ? 'PROJECTS' : 'PROJETOS'} direction={1} />
+
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="flex max-w-xl flex-col gap-2">
             <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)]">
@@ -116,11 +120,11 @@ export function ProjectsSection({
             </p>
           </div>
 
-          <div className="flex flex-col items-start gap-3 md:items-end">
+          <div className="flex w-full flex-col items-start gap-3 md:w-auto md:items-end">
             <div
               role="tablist"
               aria-label={copy.heading}
-              className="flex flex-wrap items-center gap-1.5"
+              className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
             >
               {CATEGORIES.map((category) => {
                 const isActive = selectedCategory === category;
@@ -131,14 +135,24 @@ export function ProjectsSection({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setSelectedCategory(category)}
-                    className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 font-mono text-xs transition-colors duration-150 cursor-pointer ${
+                    className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-[2px] px-3 py-1.5 font-mono text-xs transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? 'bg-[var(--ink-primary)] text-[var(--bg-surface)]'
+                        ? 'text-[var(--bg-surface)]'
                         : 'border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
-                    <span>{copy.categories[category]}</span>
-                    <span className="opacity-70 tabular-nums">{categoryCounts[category]}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId={prefersReduced ? undefined : 'projects-filter-pill'}
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute inset-0 z-0 rounded-[2px] bg-[var(--ink-primary)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{copy.categories[category]}</span>
+                    <span className="relative z-10 opacity-75 tabular-nums">
+                      {categoryCounts[category]}
+                    </span>
                   </button>
                 );
               })}

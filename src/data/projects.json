@@ -21,7 +21,7 @@
     "liveUrl": "https://synapse-ai-six-puce.vercel.app",
     "allowIframe": false,
     "featured": true,
-    "thumbnail": "/previews/synapse-ai.webp",
+    "thumbnail": "/previews/synapse-ai.png",
     "isPrivate": false,
     "iframeBlockedReason": "Esta aplicação define X-Frame-Options: DENY por segurança e deve ser aberta diretamente em uma nova aba."
   },
@@ -70,6 +70,7 @@
     "liveUrl": "",
     "allowIframe": false,
     "featured": true,
+    "thumbnail": "/previews/gestao-designacoes.png",
     "isPrivate": true
   },
   {
@@ -92,6 +93,7 @@
     "liveUrl": "",
     "allowIframe": false,
     "featured": true,
+    "thumbnail": "/previews/seduc-bonificacao.png",
     "isPrivate": true
   },
   {
@@ -115,6 +117,7 @@
     "liveUrl": "",
     "allowIframe": false,
     "featured": true,
+    "thumbnail": "/previews/ponto-sagep.png",
     "isPrivate": true
   },
   {

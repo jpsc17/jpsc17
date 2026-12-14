@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { MISSIONS, type MissionItem, type MissionStatus } from '../data/missions';
 import { MISSIONS_EN, UI_COPY } from '../i18n/translations';
+import { ParallaxWatermark } from './ParallaxWatermark';
 import { TechIcon } from './TechIcon';
 
 interface JourneySectionProps {
@@ -152,6 +153,7 @@ function MissionBriefingContent({
 
 export function JourneySection({ onPreviewProjectById }: JourneySectionProps) {
   const { lang } = useLanguage();
+  const prefersReduced = useReducedMotion();
   const copy = UI_COPY[lang].journey;
 
   const [selectedId, setSelectedId] = useState<string>(MISSIONS[0].id);
@@ -162,9 +164,11 @@ export function JourneySection({ onPreviewProjectById }: JourneySectionProps) {
   return (
     <section
       id="jornada"
-      className="relative z-10 scroll-mt-20 border-t border-[var(--border-hairline)] px-4 py-16 sm:px-6 sm:py-20"
+      className="relative z-10 scroll-mt-20 overflow-x-clip border-t border-[var(--border-hairline)] px-4 py-16 sm:px-6 sm:py-20"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-10">
+      <ParallaxWatermark text={lang === 'en' ? 'JOURNEY' : 'JORNADA'} direction={1} />
+
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-10">
         <div className="flex max-w-2xl flex-col gap-2">
           <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)]">
             {lang === 'en' ? '// CHALLENGE JOURNEY' : '// JORNADA DE DESAFIOS'}
@@ -196,12 +200,20 @@ export function JourneySection({ onPreviewProjectById }: JourneySectionProps) {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setSelectedId(mission.id)}
-                  className={`flex w-full flex-col gap-1 border-l-2 py-4 pl-4 pr-2 text-left transition-colors duration-150 cursor-pointer ${
+                  className={`relative flex w-full flex-col gap-1 py-4 pl-4 pr-2 text-left transition-colors duration-150 cursor-pointer ${
                     isSelected
-                      ? 'border-l-[var(--accent-primary)] bg-[var(--bg-surface-low)]'
-                      : 'border-l-transparent hover:bg-[var(--bg-surface-container)]/60'
+                      ? 'bg-[var(--bg-surface-low)]'
+                      : 'hover:bg-[var(--bg-surface-container)]/60'
                   }`}
                 >
+                  {isSelected && (
+                    <motion.span
+                      layoutId={prefersReduced ? undefined : 'journey-active-rail'}
+                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-y-0 left-0 w-[2px] bg-[var(--accent-primary)]"
+                      aria-hidden="true"
+                    />
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-display text-base font-bold tracking-[-0.01em] text-[var(--ink-primary)]">
                       {enData?.title ?? mission.title}

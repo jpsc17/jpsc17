@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, FileText } from 'lucide-react';
 import { useGithubStats } from '../context/GithubStatsContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -8,31 +9,39 @@ import { useBelemClock } from '../hooks/useBelemClock';
 import { UI_COPY } from '../i18n/translations';
 import { resolvePublicAsset } from '../utils/assetUrl';
 
-function computeYearsDisplay(startYear: number, startMonth: number, decimalSep: string): string {
+function computeYearsNumeric(startYear: number, startMonth: number): number {
   const now = new Date();
   const totalMonths = Math.max(
     1,
     (now.getFullYear() - startYear) * 12 + (now.getMonth() + 1 - startMonth) + 1,
   );
-  const years = totalMonths / 12;
-  return `${years.toFixed(1).replace('.', decimalSep)}+`;
+  return Number((totalMonths / 12).toFixed(1));
 }
 
 function CountUpMetric({
   target,
   suffix = '',
+  decimals = 0,
+  decimalSep = '.',
   className = '',
 }: {
   target: number;
   suffix?: string;
+  decimals?: number;
+  decimalSep?: string;
   className?: string;
 }) {
-  const [display, setDisplay] = useState(target);
+  const formatVal = (val: number) => {
+    const fixed = decimals > 0 ? val.toFixed(decimals) : String(Math.round(val));
+    return `${decimalSep !== '.' ? fixed.replace('.', decimalSep) : fixed}${suffix}`;
+  };
+
+  const [display, setDisplay] = useState<string>(() => formatVal(target));
   const hasAnimatedRef = useRef(false);
   const elRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    setDisplay(target);
+    setDisplay(formatVal(target));
     if (typeof window === 'undefined' || hasAnimatedRef.current) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -46,13 +55,13 @@ function CountUpMetric({
         hasAnimatedRef.current = true;
         observer.disconnect();
 
-        const duration = 680;
+        const duration = 740;
         const start = performance.now();
         const tick = (now: number) => {
           const t = Math.min(1, (now - start) / duration);
-          // cubic-bezier(0.22, 1, 0.36, 1)-like easeOutQuart
           const eased = 1 - Math.pow(1 - t, 3);
-          setDisplay(Math.round(target * eased));
+          const current = target * eased;
+          setDisplay(formatVal(t >= 1 ? target : current));
           if (t < 1) {
             rafId = window.requestAnimationFrame(tick);
           }
@@ -67,11 +76,11 @@ function CountUpMetric({
       observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [target]);
+  }, [target, decimals, decimalSep, suffix]);
 
   return (
     <span ref={elRef} className={className}>
-      {`${display}${suffix}`}
+      {display}
     </span>
   );
 }
@@ -80,7 +89,18 @@ export function Hero() {
   const { lang } = useLanguage();
   const { stats } = useGithubStats();
   const belemClock = useBelemClock();
+  const prefersReduced = useReducedMotion();
   const copy = UI_COPY[lang].hero;
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
+  const [canHoverTilt, setCanHoverTilt] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    setCanHoverTilt(finePointer && !prefersReduced);
+  }, [prefersReduced]);
 
   const [photoStep, setPhotoStep] = useState<0 | 1 | 2>(0);
   const photoSrc =
@@ -92,22 +112,51 @@ export function Hero() {
     setPhotoStep((prev) => (prev < 2 ? ((prev + 1) as 0 | 1 | 2) : 2));
   };
 
+  const handleSectionMouseMove = (event: MouseEvent<HTMLElement>) => {
+    if (!canHoverTilt || !sectionRef.current) return;
+    const rect = sectionRef.current.getBoundingClientRect();
+    sectionRef.current.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
+    sectionRef.current.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
+  };
+
+  const handlePhotoMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+    if (!canHoverTilt) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width - 0.5;
+    const py = (event.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      rx: Number((-py * 5).toFixed(2)),
+      ry: Number((px * 5).toFixed(2)),
+    });
+  };
+
+  const resetTilt = () => setTilt({ rx: 0, ry: 0 });
+
   const totalCommits = stats.summary.totalCommits;
   const totalCerts = certificadosData.length;
-  const expYearsLabel = computeYearsDisplay(
-    EXPERIENCE.startYear,
-    EXPERIENCE.startMonth,
-    lang === 'pt' ? ',' : '.',
-  );
+  const expYearsNumeric = computeYearsNumeric(EXPERIENCE.startYear, EXPERIENCE.startMonth);
 
   return (
     <section
+      ref={sectionRef}
       id="inicio"
-      className="relative z-10 scroll-mt-20 px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-20"
+      onMouseMove={handleSectionMouseMove}
+      style={{ '--spot-x': '50%', '--spot-y': '35%' } as React.CSSProperties}
+      className="relative z-10 scroll-mt-20 overflow-x-clip px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-20"
     >
+      {/* Spotlight radial turquesa discreto acompanhando o cursor */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 opacity-70 transition-opacity duration-300 dark:opacity-100"
+        style={{
+          background:
+            'radial-gradient(620px circle at var(--spot-x) var(--spot-y), rgba(45, 212, 191, 0.08), transparent 60%)',
+        }}
+      />
+
       <div className="mx-auto flex max-w-6xl flex-col gap-12">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Esquerda: Título editorial forte, resumo real e CTAs retangulares (2px) */}
+          {/* Esquerda: Título editorial com máscara + resumo real + CTAs retangulares */}
           <div className="flex flex-col items-start gap-5 pt-1 lg:col-span-7">
             <div className="inline-flex items-center gap-2">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
@@ -119,9 +168,16 @@ export function Hero() {
               </span>
             </div>
 
-            <h1 className="font-display text-[32px] leading-[1.12] font-extrabold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[44px] lg:text-[52px] lg:leading-[1.08] text-balance">
-              {copy.headline}
-            </h1>
+            <div className="overflow-hidden">
+              <motion.h1
+                initial={false}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: prefersReduced ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="font-display text-[32px] leading-[1.12] font-extrabold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[44px] lg:text-[52px] lg:leading-[1.08] text-balance"
+              >
+                {copy.headline}
+              </motion.h1>
+            </div>
 
             <p className="max-w-prose text-base leading-[1.6] text-[var(--ink-secondary)] sm:text-[18px] sm:leading-[1.56] text-pretty">
               {copy.subtitleLead}{' '}
@@ -149,7 +205,7 @@ export function Hero() {
                 href={resolvePublicAsset('/curriculo.pdf')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-[2px] border border-[var(--border-hairline)] bg-transparent px-5 py-2.5 text-sm font-semibold text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--bg-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+                className="group inline-flex items-center justify-center gap-2 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-primary)] transition-colors duration-150 hover:border-[var(--accent-primary)] hover:bg-[var(--bg-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
               >
                 <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{copy.secondaryCta}</span>
@@ -157,18 +213,46 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Direita: Foto retangular limpa (2px) + legenda técnica */}
-          <div className="flex flex-col gap-2.5 lg:col-span-5">
-            <div className="overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-container)]">
+          {/* Direita: Retrato integrado ao dark/light (vinheta na base, aura Turquesa e tilt ±2.5deg) */}
+          <div className="relative flex flex-col gap-2.5 lg:col-span-5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-4 -z-10 bg-[radial-gradient(circle_at_55%_45%,rgba(15,118,110,0.12),transparent_68%)] dark:bg-[radial-gradient(circle_at_55%_45%,rgba(45,212,191,0.16),transparent_68%)]"
+            />
+
+            <div
+              onMouseMove={handlePhotoMouseMove}
+              onMouseLeave={resetTilt}
+              style={
+                canHoverTilt
+                  ? {
+                      transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                      transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }
+                  : undefined
+              }
+              className="group/photo relative overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-container)] will-change-transform"
+            >
               {photoStep < 2 ? (
-                <img
-                  src={photoSrc}
-                  alt={copy.portraitAlt}
-                  loading="eager"
-                  decoding="async"
-                  onError={handlePhotoError}
-                  className="aspect-[4/3] w-full object-cover object-[50%_20%]"
-                />
+                <>
+                  <img
+                    src={photoSrc}
+                    alt={copy.portraitAlt}
+                    loading="eager"
+                    decoding="async"
+                    onError={handlePhotoError}
+                    className="aspect-[4/3] w-full object-cover object-[50%_20%] contrast-[1.04] brightness-[0.98] transition-transform duration-500 ease-out group-hover/photo:scale-[1.02] dark:contrast-[1.06] dark:brightness-[0.93]"
+                  />
+                  {/* Vinheta suave apenas na borda inferior fundindo com #071311 sem escurecer o rosto */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3"
+                    style={{
+                      background:
+                        'linear-gradient(to top, var(--bg-canvas) 0%, transparent 100%)',
+                    }}
+                  />
+                </>
               ) : (
                 <div
                   aria-label={PROFILE.name}
@@ -191,7 +275,7 @@ export function Hero() {
                   href={PROFILE.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-0.5 font-mono text-xs text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--accent-primary)]"
+                  className="group inline-flex items-center gap-0.5 font-mono text-xs text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--accent-primary)] underline-offset-4 hover:underline"
                 >
                   <span>GitHub</span>
                   <ArrowUpRight
@@ -203,7 +287,7 @@ export function Hero() {
                   href={PROFILE.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-0.5 font-mono text-xs text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--accent-primary)]"
+                  className="group inline-flex items-center gap-0.5 font-mono text-xs text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--accent-primary)] underline-offset-4 hover:underline"
                 >
                   <span>LinkedIn</span>
                   <ArrowUpRight
@@ -216,7 +300,7 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Faixa horizontal de métricas com divisórias de 1px */}
+        {/* Faixa horizontal de métricas com count-up animado real nos 4 indicadores */}
         <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
           <div className="flex flex-col gap-1 py-6 sm:pr-6">
             <CountUpMetric
@@ -259,9 +343,13 @@ export function Hero() {
           </a>
 
           <div className="flex flex-col gap-1 py-6 sm:pl-6">
-            <span className="font-display text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums sm:text-[36px]">
-              {expYearsLabel}
-            </span>
+            <CountUpMetric
+              target={expYearsNumeric}
+              decimals={1}
+              decimalSep={lang === 'pt' ? ',' : '.'}
+              suffix="+"
+              className="font-display text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums sm:text-[36px]"
+            />
             <span className="font-mono text-xs font-medium tracking-[0.03em] text-[var(--ink-secondary)] uppercase">
               {copy.metrics.years}
             </span>

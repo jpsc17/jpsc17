@@ -61,6 +61,8 @@ function applyCors(req: ApiRequest, res: ServerResponse, methods: string) {
 function sendJson(res: ServerResponse, status: number, payload: unknown) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'no-store');
   res.end(JSON.stringify(payload));
 }
 
@@ -105,17 +107,28 @@ function checkAndRecordIpQuota(ip: string): {
   };
 }
 
+const MAX_BODY_BYTES = 4096;
+
 async function readJsonBody(req: ApiRequest): Promise<Record<string, unknown>> {
   if (req.body && typeof req.body === 'object') {
     return req.body as Record<string, unknown>;
   }
   if (typeof req.body === 'string') {
+    if (Buffer.byteLength(req.body, 'utf8') > MAX_BODY_BYTES) {
+      throw new Error('Payload too large');
+    }
     return JSON.parse(req.body) as Record<string, unknown>;
   }
 
+  let totalBytes = 0;
   const chunks: Buffer[] = [];
   for await (const chunk of req) {
-    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+    const buf = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
+    totalBytes += buf.length;
+    if (totalBytes > MAX_BODY_BYTES) {
+      throw new Error('Payload too large');
+    }
+    chunks.push(buf);
   }
   const raw = Buffer.concat(chunks).toString('utf8').trim();
   if (!raw) return {};
@@ -150,7 +163,10 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
     return;
   }
 
-  const rawQuestion = typeof body.question === 'string' ? body.question.trim() : '';
+  const rawQuestion =
+    typeof body.question === 'string'
+      ? body.question.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim()
+      : '';
   const lang = body.lang === 'en' ? 'en' : 'pt';
 
   if (rawQuestion.length < 3 || rawQuestion.length > 200) {

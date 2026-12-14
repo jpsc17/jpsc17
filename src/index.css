@@ -24,6 +24,7 @@
   --accent-amber: #D97706;
   --amber-tint: #FEF3C7;
   --on-amber-tint: #92400E;
+  --grid-line: rgba(15, 118, 110, 0.045);
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -44,6 +45,7 @@
   --accent-amber: #F59E0B;
   --amber-tint: #451A03;
   --on-amber-tint: #FDE68A;
+  --grid-line: rgba(45, 212, 191, 0.04);
 }
 
 @layer base {
@@ -80,6 +82,37 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Grid técnico sutil 48x48 + granulação editorial 2% */
+.bg-tech-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-editorial-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.028;
+}
+
+.dark .bg-editorial-noise {
+  opacity: 0.035;
+}
+
+/* Recorte hexagonal limpo para a logo original JP sem halo branco externo */
+.logo-jp-hex {
+  clip-path: polygon(50% 3%, 95% 26%, 95% 74%, 50% 97%, 5% 74%, 5% 26%);
+}
+
+/* Esconde barra de rolagem em filtros arrastáveis no mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @keyframes eqPulse {
@@ -150,9 +183,8 @@
 
 ::-webkit-scrollbar-thumb {
   background: var(--border-hairline);
-  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-muted);
+  background: var(--accent-primary);
 }

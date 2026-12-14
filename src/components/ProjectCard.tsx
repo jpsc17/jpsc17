@@ -179,14 +179,20 @@ function ProjectCover({
     >
       <div ref={containerRef} className="relative aspect-[16/10] w-full overflow-hidden">
         {hasThumbnail && project.thumbnail ? (
-          <img
-            src={resolvePublicAsset(project.thumbnail)}
-            alt={project.name}
-            loading="lazy"
-            decoding="async"
-            onError={() => setThumbError(true)}
-            className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover/cover:scale-[1.02]"
-          />
+          <>
+            <img
+              src={resolvePublicAsset(project.thumbnail)}
+              alt={project.name}
+              loading="lazy"
+              decoding="async"
+              onError={() => setThumbError(true)}
+              className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover/cover:scale-[1.03]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[var(--bg-canvas)]/55 via-transparent to-transparent"
+            />
+          </>
         ) : hasLiveIframe ? (
           <>
             {!iframeLoaded && (
@@ -271,7 +277,7 @@ export function ProjectCard({
           {project.id.includes('seduc') && (
             <span
               title="SEDUC-PA"
-              className="inline-flex h-5 w-5 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-white p-0.5"
+              className="inline-flex h-5 w-5 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-white/90 p-0.5 dark:bg-[#E6F0EC]/90"
             >
               <img
                 src={seducLogo}

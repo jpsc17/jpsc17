@@ -2,6 +2,7 @@ import { Moon, Sun } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { UI_COPY } from '../i18n/translations';
+import { resolvePublicAsset } from '../utils/assetUrl';
 
 interface NavbarProps {
   onOpenCommandPalette?: () => void;
@@ -18,28 +19,16 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
         aria-label="Navegação principal"
         className="mx-auto flex max-w-6xl items-center justify-between gap-3 py-3.5"
       >
-        {/* Esquerda: Monograma arquitetural JP + Nome */}
+        {/* Esquerda: Logo original hexagonal JP + Nome */}
         <a
           href="#inicio"
-          className="flex shrink-0 items-center gap-2 rounded-[2px] pr-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+          className="flex shrink-0 items-center gap-2.5 rounded-[2px] pr-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] bg-[var(--ink-primary)] text-[var(--bg-surface)]">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M8 6V14.5C8 16.433 6.433 18 4.5 18H4"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M13 18V6H16.5C18.433 6 20 7.567 20 9.5C20 11.433 18.433 13 16.5 13H13"
-                stroke="#2DD4BF"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
+          <img
+            src={resolvePublicAsset('/logo-jp.png')}
+            alt={copy.brandAlt}
+            className="logo-jp-hex h-8 w-8 shrink-0 object-contain"
+          />
           <span className="font-display text-base font-bold tracking-[-0.02em] text-[var(--ink-primary)]">
             João Paulo
           </span>

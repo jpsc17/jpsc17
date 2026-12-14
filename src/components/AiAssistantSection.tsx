@@ -150,11 +150,11 @@ export function AiAssistantSection() {
               )}
             </div>
 
-            {/* Input minimalista com borda inferior + travas e contadores */}
+            {/* Input editorial com contraste refinado Light/Dark + travas e micro-dica */}
             <div className="flex flex-col gap-2.5 border-t border-[var(--border-hairline)] pt-4">
               <form
                 onSubmit={(event) => void handleSubmit(event)}
-                className="flex flex-col gap-4 sm:flex-row sm:items-end"
+                className="flex flex-col gap-3 sm:flex-row sm:items-center"
               >
                 <label className="flex flex-1 flex-col">
                   <span className="sr-only">{copy.inputAria}</span>
@@ -166,14 +166,14 @@ export function AiAssistantSection() {
                     value={customInput}
                     onChange={(event) => setCustomInput(event.target.value)}
                     placeholder={copy.inputPlaceholder}
-                    className="w-full rounded-none border-0 border-b border-[var(--border-hairline)] bg-transparent px-0 py-2 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-low)] px-3.5 py-2.5 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none dark:border-[#1A3631] dark:bg-[#0D1F1C] dark:focus:border-[#2DD4BF] disabled:cursor-not-allowed disabled:opacity-60"
                   />
                 </label>
 
                 <button
                   type="submit"
                   disabled={isExhausted || isLoading || trimmedLen < AI_MIN_QUESTION_LENGTH}
-                  className="inline-flex shrink-0 items-center justify-center rounded-[2px] bg-[var(--accent-primary)] px-6 py-2 text-xs font-semibold text-[var(--on-accent-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer sm:text-sm"
+                  className="inline-flex shrink-0 items-center justify-center rounded-[2px] bg-[var(--accent-primary)] px-6 py-2.5 text-xs font-semibold text-[var(--on-accent-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer sm:text-sm"
                 >
                   {isLoading ? copy.submitLoading : copy.submitIdle}
                 </button>
@@ -202,9 +202,14 @@ export function AiAssistantSection() {
                   )}
                 </div>
 
-                <span className="tabular-nums">
-                  {`${customInput.length}/${AI_MAX_QUESTION_LENGTH}`}
-                </span>
+                <div className="flex items-center gap-2.5 tabular-nums">
+                  {trimmedLen > 0 && trimmedLen < AI_MIN_QUESTION_LENGTH && (
+                    <span className="font-medium text-[var(--accent-amber)]">
+                      {copy.minCharsHint}
+                    </span>
+                  )}
+                  <span>{`${customInput.length}/${AI_MAX_QUESTION_LENGTH}`}</span>
+                </div>
               </div>
             </div>
           </div>
