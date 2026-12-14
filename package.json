@@ -8,11 +8,13 @@
     "build:client": "vite build",
     "build:ssr": "vite build --ssr src/entry-server.tsx --outDir dist-ssr",
     "prerender": "node scripts/prerender.mjs",
-    "build": "tsc -b && npm run build:client && npm run build:ssr && npm run prerender",
+    "typecheck:api": "tsc -p tsconfig.api.json --noEmit",
+    "build": "tsc -b && npm run typecheck:api && npm run build:client && npm run build:ssr && npm run prerender",
     "preview": "vite preview",
     "sync:github": "node scripts/sync-github-stats.mjs"
   },
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "framer-motion": "^14.14.0",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",

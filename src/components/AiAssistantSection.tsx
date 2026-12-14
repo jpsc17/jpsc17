@@ -2,7 +2,16 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_COPY } from '../i18n/translations';
-import { askCareerAssistant, type AssistantPresetId } from '../services/askAssistant';
+import {
+  AI_MAX_PER_HOUR,
+  AI_MAX_QUESTION_LENGTH,
+  AI_MIN_QUESTION_LENGTH,
+  askCustomQuestion,
+  getAiRemainingQuota,
+  getPresetAnswer,
+  type AskSource,
+  type AssistantPresetId,
+} from '../services/askAssistant';
 
 export function AiAssistantSection() {
   const { lang } = useLanguage();
@@ -11,48 +20,63 @@ export function AiAssistantSection() {
   const [activePreset, setActivePreset] = useState<AssistantPresetId | undefined>('seduc');
   const [question, setQuestion] = useState<string>(copy.initialQuestion);
   const [answer, setAnswer] = useState<string>(copy.initialAnswer);
-  const [source, setSource] = useState<'api' | 'local'>('local');
+  const [source, setSource] = useState<AskSource>('preset');
   const [customInput, setCustomInput] = useState('');
+  const [remaining, setRemaining] = useState<number>(AI_MAX_PER_HOUR);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Sincroniza resposta inicial quando o usuário alterna PT | EN sem perder clareza
+  // Carrega a cota persistida em localStorage apenas após hidratação SSR
+  useEffect(() => {
+    setRemaining(getAiRemainingQuota());
+  }, []);
+
+  // Sincroniza resposta pronta (0 tokens) ao alternar PT | EN
   useEffect(() => {
     if (!activePreset) return;
     const preset = copy.presets.find((item) => item.id === activePreset);
     if (preset) {
       setQuestion(preset.label);
-      void askCareerAssistant(preset.label, lang, activePreset).then((res) => {
-        setAnswer(res.answer);
-        setSource(res.source);
-      });
+      const res = getPresetAnswer(activePreset, lang);
+      setAnswer(res.answer);
+      setSource('preset');
     }
   }, [lang, activePreset, copy.presets]);
 
-  const handlePresetClick = async (presetId: AssistantPresetId, label: string) => {
+  const handlePresetClick = (presetId: AssistantPresetId, label: string) => {
     setActivePreset(presetId);
     setQuestion(label);
-    setIsLoading(true);
-    const res = await askCareerAssistant(label, lang, presetId);
+    const res = getPresetAnswer(presetId, lang);
     setAnswer(res.answer);
     setSource(res.source);
-    setIsLoading(false);
+    setRemaining(res.remaining);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = customInput.trim();
-    if (!trimmed || isLoading) return;
+    if (trimmed.length < AI_MIN_QUESTION_LENGTH || isLoading || remaining <= 0) return;
 
     setActivePreset(undefined);
     setQuestion(trimmed);
     setCustomInput('');
     setIsLoading(true);
 
-    const res = await askCareerAssistant(trimmed, lang);
+    const res = await askCustomQuestion(trimmed, lang);
     setAnswer(res.answer);
     setSource(res.source);
+    setRemaining(res.remaining);
     setIsLoading(false);
   };
+
+  const isExhausted = remaining <= 0;
+  const trimmedLen = customInput.trim().length;
+
+  const statusBadge =
+    source === 'api'
+      ? copy.sourceApi
+      : source === 'preset'
+        ? copy.presetInstantBadge
+        : copy.contextBadge;
 
   return (
     <section
@@ -76,12 +100,12 @@ export function AiAssistantSection() {
               {copy.terminalHeader}
             </span>
             <span className="font-mono text-xs font-medium text-[var(--accent-primary)]">
-              {source === 'api' ? copy.sourceApi : copy.contextBadge}
+              {statusBadge}
             </span>
           </div>
 
           <div className="flex flex-col gap-6 p-5 sm:p-8">
-            {/* 3 perguntas prontas clicáveis */}
+            {/* 3 perguntas prontas clicáveis — 100% locais, 0 tokens */}
             <div className="flex flex-wrap gap-2" role="group" aria-label={copy.heading}>
               {copy.presets.map((preset) => {
                 const isSelected = activePreset === preset.id;
@@ -89,7 +113,7 @@ export function AiAssistantSection() {
                   <button
                     key={preset.id}
                     type="button"
-                    onClick={() => void handlePresetClick(preset.id, preset.label)}
+                    onClick={() => handlePresetClick(preset.id, preset.label)}
                     className={`rounded-[2px] border px-3.5 py-1.5 text-left font-mono text-xs transition-colors duration-150 cursor-pointer ${
                       isSelected
                         ? 'border-[var(--accent-primary)] bg-[var(--bg-surface-container)] text-[var(--accent-primary)]'
@@ -113,37 +137,76 @@ export function AiAssistantSection() {
                   <span>{copy.submitLoading}</span>
                 </div>
               ) : (
-                <p className="max-w-3xl text-[15px] leading-relaxed text-[var(--ink-primary)] text-pretty">
-                  {answer}
-                </p>
+                <>
+                  <p className="max-w-3xl text-[15px] leading-relaxed text-[var(--ink-primary)] text-pretty">
+                    {answer}
+                  </p>
+                  {source === 'local-fallback' && (
+                    <span className="pt-1 font-mono text-[11px] text-[var(--ink-muted)]">
+                      {copy.localFallbackNotice}
+                    </span>
+                  )}
+                </>
               )}
             </div>
 
-            {/* Input minimalista com borda inferior */}
-            <form
-              onSubmit={(event) => void handleSubmit(event)}
-              className="flex flex-col gap-4 border-t border-[var(--border-hairline)] pt-4 sm:flex-row sm:items-end"
-            >
-              <label className="flex flex-1 flex-col">
-                <span className="sr-only">{copy.inputAria}</span>
-                <input
-                  id="ai-input"
-                  type="text"
-                  value={customInput}
-                  onChange={(event) => setCustomInput(event.target.value)}
-                  placeholder={copy.inputPlaceholder}
-                  className="w-full rounded-none border-0 border-b border-[var(--border-hairline)] bg-transparent px-0 py-2 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
-
-              <button
-                type="submit"
-                disabled={isLoading || !customInput.trim()}
-                className="inline-flex shrink-0 items-center justify-center rounded-[2px] bg-[var(--accent-primary)] px-6 py-2 text-xs font-semibold text-[var(--on-accent-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer sm:text-sm"
+            {/* Input minimalista com borda inferior + travas e contadores */}
+            <div className="flex flex-col gap-2.5 border-t border-[var(--border-hairline)] pt-4">
+              <form
+                onSubmit={(event) => void handleSubmit(event)}
+                className="flex flex-col gap-4 sm:flex-row sm:items-end"
               >
-                {isLoading ? copy.submitLoading : copy.submitIdle}
-              </button>
-            </form>
+                <label className="flex flex-1 flex-col">
+                  <span className="sr-only">{copy.inputAria}</span>
+                  <input
+                    id="ai-input"
+                    type="text"
+                    maxLength={AI_MAX_QUESTION_LENGTH}
+                    disabled={isExhausted || isLoading}
+                    value={customInput}
+                    onChange={(event) => setCustomInput(event.target.value)}
+                    placeholder={copy.inputPlaceholder}
+                    className="w-full rounded-none border-0 border-b border-[var(--border-hairline)] bg-transparent px-0 py-2 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={isExhausted || isLoading || trimmedLen < AI_MIN_QUESTION_LENGTH}
+                  className="inline-flex shrink-0 items-center justify-center rounded-[2px] bg-[var(--accent-primary)] px-6 py-2 text-xs font-semibold text-[var(--on-accent-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer sm:text-sm"
+                >
+                  {isLoading ? copy.submitLoading : copy.submitIdle}
+                </button>
+              </form>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[var(--ink-muted)]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={
+                      isExhausted ? 'font-medium text-amber-500 dark:text-amber-400' : undefined
+                    }
+                  >
+                    {`${remaining}/${AI_MAX_PER_HOUR} ${copy.remainingSuffix}`}
+                  </span>
+                  {isExhausted && (
+                    <>
+                      <span>·</span>
+                      <span className="text-[var(--ink-secondary)]">{copy.limitReached}</span>
+                      <a
+                        href="#contato"
+                        className="font-medium text-[var(--accent-primary)] transition-opacity hover:opacity-80"
+                      >
+                        {copy.limitContactCta}
+                      </a>
+                    </>
+                  )}
+                </div>
+
+                <span className="tabular-nums">
+                  {`${customInput.length}/${AI_MAX_QUESTION_LENGTH}`}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

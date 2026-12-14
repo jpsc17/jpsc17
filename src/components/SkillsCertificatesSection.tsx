@@ -103,6 +103,7 @@ const CATEGORIES: CategoryFilter[] = [
 
 const ISSUERS: IssuerFilter[] = ['Todos', 'Cisco', 'DIO'];
 const INITIAL_VISIBLE_CERTS = 8;
+const FEATURED_CERT_INDICES = [0, 1, 2, 3, 31, 38];
 
 const NETWORK_SECURITY_PATTERN = /\b(cisco|network|security|redes|segurança)\b/i;
 const NODE_MOBILE_PATTERN =
@@ -142,24 +143,44 @@ const CERTIFICATES: CategorizedCertificate[] = (certificadosData as RawCertifica
   },
 );
 
-function CertificateFallbackCover({ cert }: { cert: CategorizedCertificate }) {
+function CertificateFallbackCover({
+  cert,
+  compact = false,
+}: {
+  cert: CategorizedCertificate;
+  compact?: boolean;
+}) {
   const { lang } = useLanguage();
   const copy = UI_COPY[lang].certificates;
 
   return (
-    <div className="flex aspect-[16/10] w-full flex-col items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-container)] px-6 text-center">
+    <div
+      className={`flex aspect-[16/10] w-full flex-col items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-container)] text-center ${
+        compact ? 'px-4' : 'px-6'
+      }`}
+    >
       <img
         src={cert.issuerLogo}
         alt={cert.issuer}
         loading="lazy"
         decoding="async"
-        className="h-16 w-16 rounded-[2px] bg-white object-contain p-2"
+        className={`rounded-[2px] bg-white object-contain ${
+          compact ? 'h-10 w-10 p-1.5' : 'h-16 w-16 p-2'
+        }`}
       />
-      <div className="mt-3 inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--accent-primary)]">
-        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+      <div
+        className={`inline-flex items-center gap-1.5 font-mono font-medium text-[var(--accent-primary)] ${
+          compact ? 'mt-2 text-[11px]' : 'mt-3 text-xs'
+        }`}
+      >
+        <ShieldCheck className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} aria-hidden="true" />
         <span>{`${cert.issuer} · ${copy.verifiedCredential}`}</span>
       </div>
-      <p className="mt-1.5 max-w-md font-display text-base font-bold text-[var(--ink-primary)]">
+      <p
+        className={`font-display font-bold text-[var(--ink-primary)] ${
+          compact ? 'mt-1 line-clamp-2 max-w-[260px] text-xs' : 'mt-1.5 max-w-md text-base'
+        }`}
+      >
         {cert.titulo}
       </p>
     </div>
@@ -177,6 +198,15 @@ export function SkillsCertificatesSection() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedCert, setSelectedCert] = useState<CategorizedCertificate | null>(null);
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+
+  const featuredCertificates = useMemo(
+    () =>
+      FEATURED_CERT_INDICES.map((index) => CERTIFICATES[index]).filter(
+        (item): item is CategorizedCertificate => Boolean(item),
+      ),
+    [],
+  );
 
   const categoryCounts = useMemo(() => {
     const counts: Record<CategoryFilter, number> = {
@@ -323,37 +353,100 @@ export function SkillsCertificatesSection() {
             </div>
           </div>
 
-          {/* Controles de Filtro: Categoria + Emissor + Busca */}
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={scCopy.categoryFilterAria}>
-              {CATEGORIES.map((category) => {
-                const isActive = selectedCategory === category;
+          {/* Destaques Visuais (6 principais: 2 Cisco + IA/Dados + Python + Node.js) */}
+          <div className="flex flex-col gap-3 border-y border-[var(--border-hairline)] py-6">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+              <h4 className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)] uppercase">
+                {scCopy.highlightsTitle}
+              </h4>
+              <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                {scCopy.highlightsSubtitle}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredCertificates.map((cert) => {
+                const showRealImage = Boolean(cert.imagem) && !brokenImages[cert.id];
                 return (
                   <button
-                    key={category}
+                    key={cert.id}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => {
-                      setSelectedCategory(category);
-                      setIsExpanded(false);
-                    }}
-                    className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 font-mono text-xs transition-colors duration-150 cursor-pointer ${
-                      isActive
-                        ? 'bg-[var(--ink-primary)] text-[var(--bg-surface)]'
-                        : 'border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                    }`}
+                    onClick={() => setSelectedCert(cert)}
+                    className="group flex flex-col overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-low)] text-left transition-colors hover:border-[var(--accent-primary)] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-primary)]"
                   >
-                    <span>{certCopy.categories[category]}</span>
-                    <span className="opacity-70 tabular-nums">{categoryCounts[category]}</span>
+                    <div className="aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+                      {showRealImage && cert.imagem ? (
+                        <img
+                          src={cert.imagem}
+                          alt={cert.titulo}
+                          loading="lazy"
+                          decoding="async"
+                          onError={() =>
+                            setBrokenImages((prev) => ({ ...prev, [cert.id]: true }))
+                          }
+                          className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <div className="h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.03]">
+                          <CertificateFallbackCover cert={cert} compact />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-1 flex-col justify-between gap-1.5 p-3.5">
+                      <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)]">
+                          <img
+                            src={cert.issuerLogo}
+                            alt={cert.issuer}
+                            loading="lazy"
+                            className="h-4 w-4 rounded-[2px] bg-white object-contain p-0.5"
+                          />
+                          {cert.issuer}
+                        </span>
+                        <span className="text-[var(--ink-muted)] tabular-nums">{cert.data}</span>
+                      </div>
+                      <span className="line-clamp-2 font-display text-sm font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
+                        {cert.titulo}
+                      </span>
+                    </div>
                   </button>
                 );
               })}
             </div>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-4">
+          {/* Controles de Filtro: Categoria + Emissor na Linha 1, Busca Ampla na Linha 2 */}
+          <div className="flex flex-col gap-3.5">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={scCopy.categoryFilterAria}>
+                {CATEGORIES.map((category) => {
+                  const isActive = selectedCategory === category;
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setSelectedCategory(category);
+                        setIsExpanded(false);
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 font-mono text-xs transition-colors duration-150 cursor-pointer ${
+                        isActive
+                          ? 'bg-[var(--ink-primary)] text-[var(--bg-surface)]'
+                          : 'border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      <span>{certCopy.categories[category]}</span>
+                      <span className="opacity-70 tabular-nums">{categoryCounts[category]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
               <div
-                className="inline-flex items-center rounded-[2px] border border-[var(--border-hairline)]"
+                className="inline-flex w-fit shrink-0 items-center rounded-[2px] border border-[var(--border-hairline)]"
                 role="group"
                 aria-label={scCopy.issuerFilterAria}
               >
@@ -382,31 +475,31 @@ export function SkillsCertificatesSection() {
                   );
                 })}
               </div>
+            </div>
 
-              <div className="relative w-full sm:w-64">
-                <Search
-                  className="pointer-events-none absolute left-0 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder={scCopy.searchPlaceholder}
-                  aria-label={scCopy.searchAria}
-                  className="w-full rounded-none border-0 border-b border-[var(--border-hairline)] bg-transparent py-1.5 pl-5 pr-5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    aria-label={UI_COPY[lang].projects.clearSearchAria}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
+            <div className="relative w-full md:max-w-lg">
+              <Search
+                className="pointer-events-none absolute left-0 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder={scCopy.searchPlaceholder}
+                aria-label={scCopy.searchAria}
+                className="w-full rounded-none border-0 border-b border-[var(--border-hairline)] bg-transparent py-1.5 pl-5 pr-6 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label={UI_COPY[lang].projects.clearSearchAria}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
 

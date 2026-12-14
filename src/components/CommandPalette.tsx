@@ -106,8 +106,16 @@ export function CommandPalette({
         group: 'navigation',
         label: copy.items.goSkills,
         hint: '#habilidades',
-        keywords: 'habilidades skills certificados cisco dio 51',
+        keywords: 'habilidades skills stack tecnologias',
         run: () => jumpTo('#habilidades'),
+      },
+      {
+        id: 'nav-certs',
+        group: 'navigation',
+        label: copy.items.goCerts,
+        hint: '#certificados',
+        keywords: 'certificados certifications cisco dio 51 credenciais',
+        run: () => jumpTo('#certificados'),
       },
       {
         id: 'nav-beyond',

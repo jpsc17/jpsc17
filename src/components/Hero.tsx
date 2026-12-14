@@ -239,15 +239,24 @@ export function Hero() {
             </span>
           </div>
 
-          <div className="flex flex-col gap-1 py-6 sm:px-6">
+          <a
+            href="#certificados"
+            className="group flex flex-col gap-1 py-6 transition-colors hover:bg-[var(--bg-surface-low)] sm:px-6 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-primary)]"
+          >
             <CountUpMetric
               target={totalCerts}
               className="font-display text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-[var(--accent-primary)] tabular-nums sm:text-[36px]"
             />
-            <span className="font-mono text-xs font-medium tracking-[0.03em] text-[var(--ink-secondary)] uppercase">
-              {copy.metrics.certificates}
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium tracking-[0.03em] text-[var(--ink-secondary)] uppercase transition-colors group-hover:text-[var(--accent-primary)]">
+              <span>{copy.metrics.certificates}</span>
+              <span
+                aria-hidden="true"
+                className="transition-transform duration-150 group-hover:translate-x-0.5"
+              >
+                →
+              </span>
             </span>
-          </div>
+          </a>
 
           <div className="flex flex-col gap-1 py-6 sm:pl-6">
             <span className="font-display text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums sm:text-[36px]">

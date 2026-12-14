@@ -41,26 +41,47 @@ export function BeyondCodeSection() {
   const [spotify, setSpotify] = useState<SpotifyTrackState | null>(null);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let active = true;
+    let currentController: AbortController | null = null;
 
-    fetch(SPOTIFY_ENDPOINT, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && typeof data.title === 'string' && data.title.trim()) {
-          setSpotify({
-            isPlaying: Boolean(data.isPlaying),
-            title: data.title,
-            artist: data.artist || 'Spotify',
-            albumImageUrl: typeof data.albumImageUrl === 'string' ? data.albumImageUrl : undefined,
-            songUrl: typeof data.songUrl === 'string' ? data.songUrl : undefined,
-          });
-        }
-      })
-      .catch(() => {
-        // Endpoint opcional não configurado ou indisponível: exibe estado de fallback elegante.
-      });
+    const loadSpotify = () => {
+      currentController?.abort();
+      const controller = new AbortController();
+      currentController = controller;
 
-    return () => controller.abort();
+      fetch(SPOTIFY_ENDPOINT, { signal: controller.signal })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!active || !data) return;
+          if (typeof data.title === 'string' && data.title.trim()) {
+            setSpotify({
+              isPlaying: Boolean(data.isPlaying),
+              title: data.title.trim(),
+              artist: typeof data.artist === 'string' && data.artist.trim() ? data.artist.trim() : 'Spotify',
+              albumImageUrl:
+                typeof data.albumImageUrl === 'string' && data.albumImageUrl.trim()
+                  ? data.albumImageUrl.trim()
+                  : undefined,
+              songUrl:
+                typeof data.songUrl === 'string' && data.songUrl.trim()
+                  ? data.songUrl.trim()
+                  : undefined,
+            });
+          }
+        })
+        .catch(() => {
+          // Endpoint opcional não configurado ou indisponível: mantém fallback elegante.
+        });
+    };
+
+    loadSpotify();
+    const intervalId = window.setInterval(loadSpotify, 30_000);
+
+    return () => {
+      active = false;
+      currentController?.abort();
+      window.clearInterval(intervalId);
+    };
   }, []);
 
   const age = calculateAge(
@@ -135,7 +156,8 @@ export function BeyondCodeSection() {
                       {aboutCopy.experience.role}
                     </h3>
                     <p className="font-mono text-xs text-[var(--accent-primary)]">
-                      {`${aboutCopy.experience.periodLabel} · ${internshipDuration}`}
+                      {`${aboutCopy.experience.periodLabel} · `}
+                      <span className="whitespace-nowrap">{internshipDuration}</span>
                     </p>
                   </div>
                 </div>
@@ -211,13 +233,29 @@ export function BeyondCodeSection() {
 
                 <div className="flex min-w-0 flex-col">
                   <div className="flex items-center gap-1.5">
-                    <span className="inline-flex h-3 items-end gap-0.5" aria-hidden="true">
-                      <span className="eq-bar-1 h-3 w-0.5 bg-[var(--accent-primary)]" />
-                      <span className="eq-bar-2 h-3 w-0.5 bg-[var(--accent-primary)]" />
-                      <span className="eq-bar-3 h-3 w-0.5 bg-[var(--accent-primary)]" />
-                    </span>
-                    <span className="font-mono text-[11px] font-medium text-[var(--accent-primary)]">
-                      {spotify?.isPlaying ? copy.spotify.liveStatus : copy.spotify.fallbackStatus}
+                    {spotify?.isPlaying ? (
+                      <span className="inline-flex h-3 items-end gap-0.5" aria-hidden="true">
+                        <span className="eq-bar-1 h-3 w-0.5 bg-[var(--accent-primary)]" />
+                        <span className="eq-bar-2 h-3 w-0.5 bg-[var(--accent-primary)]" />
+                        <span className="eq-bar-3 h-3 w-0.5 bg-[var(--accent-primary)]" />
+                      </span>
+                    ) : (
+                      <span className="inline-flex h-3 items-end gap-0.5 opacity-60" aria-hidden="true">
+                        <span className="h-1.5 w-0.5 bg-[var(--ink-muted)]" />
+                        <span className="h-2.5 w-0.5 bg-[var(--ink-muted)]" />
+                        <span className="h-2 w-0.5 bg-[var(--ink-muted)]" />
+                      </span>
+                    )}
+                    <span
+                      className={`font-mono text-[11px] font-medium ${
+                        spotify?.isPlaying ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-secondary)]'
+                      }`}
+                    >
+                      {spotify
+                        ? spotify.isPlaying
+                          ? copy.spotify.liveStatus
+                          : copy.spotify.recentlyPlayedStatus
+                        : copy.spotify.fallbackStatus}
                     </span>
                   </div>
 
@@ -226,24 +264,35 @@ export function BeyondCodeSection() {
                       href={spotify.songUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="truncate font-display text-sm font-bold text-[var(--ink-primary)] hover:text-[var(--accent-primary)]"
+                      className="group inline-flex min-w-0 flex-col transition-colors hover:text-[var(--accent-primary)]"
                     >
-                      {spotify.title}
+                      <span className="inline-flex items-center gap-1 truncate font-display text-sm font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-primary)]">
+                        <span className="truncate">{spotify.title}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                      </span>
+                      <span className="truncate text-xs text-[var(--ink-secondary)] group-hover:text-[var(--accent-primary)]">
+                        {spotify.artist}
+                      </span>
                     </a>
                   ) : (
-                    <span className="truncate font-display text-sm font-bold text-[var(--ink-primary)]">
-                      {spotify?.title ?? copy.spotify.fallbackTrack}
-                    </span>
+                    <>
+                      <span className="truncate font-display text-sm font-bold text-[var(--ink-primary)]">
+                        {spotify?.title ?? copy.spotify.fallbackTrack}
+                      </span>
+                      <span className="truncate text-xs text-[var(--ink-secondary)]">
+                        {spotify?.artist ?? copy.spotify.fallbackArtist}
+                      </span>
+                    </>
                   )}
-
-                  <span className="truncate text-xs text-[var(--ink-secondary)]">
-                    {spotify?.artist ?? copy.spotify.fallbackArtist}
-                  </span>
                 </div>
               </div>
 
               <span className="shrink-0 font-mono text-[11px] text-[var(--ink-muted)]">
-                {spotify?.isPlaying ? copy.spotify.liveTag : copy.spotify.endpointTag}
+                {spotify
+                  ? spotify.isPlaying
+                    ? copy.spotify.liveTag
+                    : copy.spotify.recentlyPlayedTag
+                  : copy.spotify.endpointTag}
               </span>
             </div>
 

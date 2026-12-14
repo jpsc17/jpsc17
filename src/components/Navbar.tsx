@@ -45,8 +45,8 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
           </span>
         </a>
 
-        {/* Centro: Links enxutos em linha única no desktop */}
-        <div className="hidden items-center gap-6 whitespace-nowrap md:flex lg:gap-7">
+        {/* Centro: Links enxutos em linha única no desktop (lg+) para manter 768px sem aperto/overflow */}
+        <div className="hidden items-center gap-5 whitespace-nowrap lg:flex xl:gap-7">
           <a
             href="#sobre"
             className="text-[13px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--accent-primary)]"
@@ -70,6 +70,12 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
             className="text-[13px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--accent-primary)]"
           >
             {copy.skills}
+          </a>
+          <a
+            href="#certificados"
+            className="text-[13px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--accent-primary)]"
+          >
+            {copy.certificates}
           </a>
           <a
             href="#contato"
