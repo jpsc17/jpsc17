@@ -15,6 +15,11 @@ export interface AskResult {
   rateLimited?: boolean;
 }
 
+export interface LivePortfolioMetrics {
+  totalCommits?: number;
+  totalRepos?: number;
+}
+
 export const AI_MAX_QUESTION_LENGTH = 200;
 export const AI_MIN_QUESTION_LENGTH = 3;
 export const AI_MAX_PER_HOUR = 5;
@@ -111,10 +116,15 @@ function lockServerQuota(resetAt?: number): number {
   return 0;
 }
 
-function buildLocalAnswer(query: string, lang: Language, presetId?: AssistantPresetId): string {
+function buildLocalAnswer(
+  query: string,
+  lang: Language,
+  presetId?: AssistantPresetId,
+  liveMetrics?: LivePortfolioMetrics,
+): string {
   const q = query.toLowerCase();
-  const commits = githubStats.summary.totalCommits;
-  const repos = githubStats.summary.totalRepos;
+  const commits = liveMetrics?.totalCommits ?? githubStats.summary.totalCommits;
+  const repos = liveMetrics?.totalRepos ?? githubStats.summary.totalRepos;
   const certsCount = certificadosData.length;
   const projectsCount = projectsData.length;
 
@@ -181,9 +191,13 @@ function buildLocalAnswer(query: string, lang: Language, presetId?: AssistantPre
 /**
  * Resposta instantânea local (0 tokens de API e sem descontar da cota horária).
  */
-export function getPresetAnswer(presetId: AssistantPresetId, lang: Language): AskResult {
+export function getPresetAnswer(
+  presetId: AssistantPresetId,
+  lang: Language,
+  liveMetrics?: LivePortfolioMetrics,
+): AskResult {
   return {
-    answer: buildLocalAnswer('', lang, presetId),
+    answer: buildLocalAnswer('', lang, presetId, liveMetrics),
     source: 'preset',
     remaining: getAiRemainingQuota(),
   };
@@ -193,7 +207,11 @@ export function getPresetAnswer(presetId: AssistantPresetId, lang: Language): As
  * Pergunta personalizada enviada ao endpoint /api/ask com proteção de cota (5/hora)
  * e fallback elegante para base local quando offline ou sem serverless configurado.
  */
-export async function askCustomQuestion(question: string, lang: Language): Promise<AskResult> {
+export async function askCustomQuestion(
+  question: string,
+  lang: Language,
+  liveMetrics?: LivePortfolioMetrics,
+): Promise<AskResult> {
   const cleanQuestion = question.trim().slice(0, AI_MAX_QUESTION_LENGTH);
   const currentRemaining = getAiRemainingQuota();
 
@@ -294,7 +312,7 @@ export async function askCustomQuestion(question: string, lang: Language): Promi
 
   const nextRemaining = recordLocalCustomUsage();
   return {
-    answer: buildLocalAnswer(cleanQuestion, lang),
+    answer: buildLocalAnswer(cleanQuestion, lang, undefined, liveMetrics),
     source: 'local-fallback',
     remaining: nextRemaining,
   };

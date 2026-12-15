@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
+import { useGithubStats } from '../context/GithubStatsContext';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_COPY } from '../i18n/translations';
 import {
@@ -15,7 +16,12 @@ import {
 
 export function AiAssistantSection() {
   const { lang } = useLanguage();
+  const { stats } = useGithubStats();
   const copy = UI_COPY[lang].aiAssistant;
+  const liveMetrics = {
+    totalCommits: stats.summary.totalCommits,
+    totalRepos: stats.summary.totalRepos,
+  };
 
   const [activePreset, setActivePreset] = useState<AssistantPresetId | undefined>('seduc');
   const [question, setQuestion] = useState<string>(copy.initialQuestion);
@@ -30,22 +36,31 @@ export function AiAssistantSection() {
     setRemaining(getAiRemainingQuota());
   }, []);
 
-  // Sincroniza resposta pronta (0 tokens) ao alternar PT | EN
+  // Sincroniza resposta pronta (0 tokens) ao alternar PT | EN ou sincronizar commits ao vivo
   useEffect(() => {
     if (!activePreset) return;
     const preset = copy.presets.find((item) => item.id === activePreset);
     if (preset) {
       setQuestion(preset.label);
-      const res = getPresetAnswer(activePreset, lang);
+      const res = getPresetAnswer(activePreset, lang, {
+        totalCommits: stats.summary.totalCommits,
+        totalRepos: stats.summary.totalRepos,
+      });
       setAnswer(res.answer);
       setSource('preset');
     }
-  }, [lang, activePreset, copy.presets]);
+  }, [
+    lang,
+    activePreset,
+    copy.presets,
+    stats.summary.totalCommits,
+    stats.summary.totalRepos,
+  ]);
 
   const handlePresetClick = (presetId: AssistantPresetId, label: string) => {
     setActivePreset(presetId);
     setQuestion(label);
-    const res = getPresetAnswer(presetId, lang);
+    const res = getPresetAnswer(presetId, lang, liveMetrics);
     setAnswer(res.answer);
     setSource(res.source);
     setRemaining(res.remaining);
@@ -61,7 +76,7 @@ export function AiAssistantSection() {
     setCustomInput('');
     setIsLoading(true);
 
-    const res = await askCustomQuestion(trimmed, lang);
+    const res = await askCustomQuestion(trimmed, lang, liveMetrics);
     setAnswer(res.answer);
     setSource(res.source);
     setRemaining(res.remaining);

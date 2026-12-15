@@ -19,6 +19,7 @@ import { CaseStudyModal } from './components/CaseStudyModal';
 import { CommandPalette } from './components/CommandPalette';
 import { EditorialReveal } from './components/EditorialReveal';
 import { KineticMarquee } from './components/KineticMarquee';
+import { ScrollFrameSequence } from './components/ScrollFrameSequence';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 
 const projects = projectsData as Project[];
@@ -82,6 +83,7 @@ export function App() {
               <main className="relative z-10 w-full max-w-full flex-1 overflow-x-clip">
                 <Hero />
                 <KineticMarquee />
+                <ScrollFrameSequence />
 
                 <EditorialReveal>
                   <JourneySection onPreviewProjectById={handlePreviewProjectById} />

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, Music2 } from 'lucide-react';
 import seducLogo from '../assets/institutions/seduc-pa.png';
 import unamaLogo from '../assets/institutions/unama.jpg';
-import { useGithubStats } from '../context/GithubStatsContext';
 import { useLanguage } from '../context/LanguageContext';
 import { EXPERIENCE, PROFILE } from '../data/profile';
 import { useBelemClock } from '../hooks/useBelemClock';
@@ -24,7 +23,6 @@ const SPOTIFY_ENDPOINT =
 
 export function BeyondCodeSection() {
   const { lang } = useLanguage();
-  const { stats, isLive } = useGithubStats();
   const belemClock = useBelemClock();
 
   const copy = UI_COPY[lang].beyondCode;
@@ -87,8 +85,6 @@ export function BeyondCodeSection() {
     EXPERIENCE.startMonth,
     lang,
   );
-
-  const topLanguages = stats.languages.slice(0, 4);
 
   return (
     <section
@@ -285,59 +281,6 @@ export function BeyondCodeSection() {
                     : copy.spotify.recentlyPlayedTag
                   : copy.spotify.endpointTag}
               </span>
-            </div>
-
-            {/* Resumo Live Sync GitHub com link para o painel completo logo abaixo */}
-            <div className="flex flex-col gap-3 py-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-base font-bold text-[var(--ink-primary)]">
-                  {copy.github.heading}
-                </span>
-                <a
-                  href="#github"
-                  className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--accent-primary)] tabular-nums underline-offset-4 hover:underline"
-                >
-                  <span>{`@${stats.username} · ${stats.summary.totalCommits}+ ${copy.github.commitsUnit}`}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[var(--ink-secondary)] tabular-nums">
-                <span>{`${stats.summary.totalRepos} ${copy.github.reposLabel}`}</span>
-                <span>{`${stats.summary.bestStreak} ${copy.github.daysUnit} (${copy.github.streakLabel})`}</span>
-                {isLive && (
-                  <span className="text-[var(--accent-primary)]">
-                    {lang === 'en' ? 'Live sync' : 'Sync ao vivo'}
-                  </span>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex h-2 w-full overflow-hidden rounded-[2px] bg-[var(--bg-surface-container)]">
-                  {stats.languages.map((l) => (
-                    <div
-                      key={l.name}
-                      title={`${l.name}: ${l.percentage.toFixed(1)}%`}
-                      style={{ width: `${l.percentage}%`, backgroundColor: l.color }}
-                      className="h-full"
-                    />
-                  ))}
-                </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[11px] text-[var(--ink-secondary)]">
-                  {topLanguages.map((l) => (
-                    <div key={l.name} className="flex items-center justify-between gap-2">
-                      <span className="inline-flex min-w-0 items-center gap-1.5">
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: l.color }}
-                        />
-                        <span className="truncate text-[var(--ink-primary)]">{l.name}</span>
-                      </span>
-                      <span className="tabular-nums">{`${l.percentage.toFixed(1)}%`}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </div>
 
             {/* Horário de Belém */}

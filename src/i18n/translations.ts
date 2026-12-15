@@ -73,6 +73,14 @@ export const UI_COPY = {
         'Estudante de Análise e Desenvolvimento de Sistemas na UNAMA e estagiário de TI na SEDUC-PA. Aqui você pode acompanhar minha trajetória como uma jornada de desafios técnicos reais e testar meus projetos rodando ao vivo.',
       secondaryShowcaseCta: 'Explorar vitrine ao vivo',
     },
+    heroCoreSequence: {
+      eyebrow: '// NÚCLEO DE ENGENHARIA',
+      heading: 'Arquitetura modular construída camada por camada.',
+      subtitle:
+        'Do pipeline de dados em Python e SQL à interface web em produção — cada placa se encaixa com precisão determinística.',
+      scrollHint: 'Role para montar o núcleo',
+      frameLabel: 'QUADRO',
+    },
     devCard: {
       headerTag: 'PERFIL // OPERADOR',
       ageUnit: 'LVL',
@@ -488,6 +496,14 @@ export const UI_COPY = {
       description:
         'Systems Analysis & Development student at UNAMA and IT Intern at SEDUC-PA. Explore my engineering track as a sequence of real technical missions and test live deployments.',
       secondaryShowcaseCta: 'Explore live showcase',
+    },
+    heroCoreSequence: {
+      eyebrow: '// ENGINEERING CORE',
+      heading: 'Modular architecture engineered layer by layer.',
+      subtitle:
+        'From Python & SQL data pipelines to production web interfaces — every layer locks into place deterministically.',
+      scrollHint: 'Scroll to assemble the core',
+      frameLabel: 'FRAME',
     },
     devCard: {
       headerTag: 'PROFILE // OPERATOR',

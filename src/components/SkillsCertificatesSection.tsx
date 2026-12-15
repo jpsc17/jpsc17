@@ -262,13 +262,12 @@ export function SkillsCertificatesSection() {
     });
   }, [selectedCategory, selectedIssuer, searchQuery]);
 
-  const isFiltering =
-    selectedCategory !== 'Todos' || selectedIssuer !== 'Todos' || searchQuery.trim().length > 0;
+  const isSearching = searchQuery.trim().length > 0;
   const visibleCertificates =
-    isFiltering || isExpanded
+    isSearching || isExpanded
       ? filteredCertificates
       : filteredCertificates.slice(0, INITIAL_VISIBLE_CERTS);
-  const canExpand = !isFiltering && filteredCertificates.length > INITIAL_VISIBLE_CERTS;
+  const canExpand = !isSearching && filteredCertificates.length > INITIAL_VISIBLE_CERTS;
 
   useEffect(() => {
     if (!selectedCert) return;
@@ -429,7 +428,10 @@ export function SkillsCertificatesSection() {
                       key={issuer}
                       type="button"
                       aria-pressed={isActive}
-                      onClick={() => setSelectedIssuer(issuer)}
+                      onClick={() => {
+                        setSelectedIssuer(issuer);
+                        setIsExpanded(false);
+                      }}
                       className={`px-2.5 py-1.5 font-mono text-xs transition-colors cursor-pointer ${
                         idx > 0 ? 'border-l border-[var(--border-hairline)]' : ''
                       } ${
