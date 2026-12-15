@@ -8,6 +8,7 @@ import { EXPERIENCE, PROFILE } from '../data/profile';
 import { useBelemClock } from '../hooks/useBelemClock';
 import { UI_COPY } from '../i18n/translations';
 import { resolvePublicAsset } from '../utils/assetUrl';
+import { DynamicBackdrop } from './DynamicBackdrop';
 
 function computeYearsNumeric(startYear: number, startMonth: number): number {
   const now = new Date();
@@ -144,6 +145,8 @@ export function Hero() {
       style={{ '--spot-x': '50%', '--spot-y': '35%' } as React.CSSProperties}
       className="relative z-10 scroll-mt-20 overflow-x-clip px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-20"
     >
+      <DynamicBackdrop />
+
       {/* Spotlight radial turquesa discreto acompanhando o cursor */}
       <div
         aria-hidden="true"
