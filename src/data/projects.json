@@ -21,7 +21,7 @@
     "liveUrl": "https://synapse-ai-six-puce.vercel.app",
     "allowIframe": false,
     "featured": true,
-    "thumbnail": "/previews/synapse-ai.png",
+    "thumbnail": "/previews/synapse-ai.jpg",
     "isPrivate": false,
     "iframeBlockedReason": "Esta aplicação define X-Frame-Options: DENY por segurança e deve ser aberta diretamente em uma nova aba."
   },
@@ -117,7 +117,7 @@
     "liveUrl": "",
     "allowIframe": false,
     "featured": true,
-    "thumbnail": "/previews/ponto-sagep.png",
+    "thumbnail": "/previews/ponto-sagep.jpg",
     "isPrivate": true
   },
   {
@@ -163,6 +163,7 @@
     "liveUrl": "https://resmart-launchpad.vercel.app",
     "allowIframe": true,
     "featured": true,
+    "thumbnail": "/previews/resmart.webp",
     "isPrivate": true
   },
   {
@@ -183,6 +184,7 @@
     "liveUrl": "https://jpsc17.github.io/porsche-sales-dashboard/",
     "allowIframe": true,
     "featured": true,
+    "thumbnail": "/previews/porsche-sales.webp",
     "isPrivate": false
   },
   {
@@ -203,6 +205,7 @@
     "liveUrl": "https://jpsc17.github.io/SIstema-Educacional/",
     "allowIframe": true,
     "featured": false,
+    "thumbnail": "/previews/sgep.webp",
     "isPrivate": false
   },
   {
@@ -221,6 +224,7 @@
     "liveUrl": "https://jpsc17.github.io/Cart-Page/",
     "allowIframe": true,
     "featured": false,
+    "thumbnail": "/previews/cart-page.webp",
     "isPrivate": false
   }
 ]

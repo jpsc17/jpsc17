@@ -6,6 +6,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { PROJECTS_EN, UI_COPY } from '../i18n/translations';
 import type { Project, ProjectCategory } from '../types/project';
 import { resolvePublicAsset } from '../utils/assetUrl';
+import { BonificacaoMiniCover } from './covers/BonificacaoMiniCover';
+import { DesignacoesMiniCover } from './covers/DesignacoesMiniCover';
 
 interface ProjectCardProps {
   project: Project;
@@ -125,14 +127,19 @@ function ProjectCover({
   onClick: () => void;
 }) {
   const { lang } = useLanguage();
+  const prefersReduced = useReducedMotion();
   const cardCopy = UI_COPY[lang].projects.card;
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.28);
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const [thumbError, setThumbError] = useState(false);
 
+  const isDesignacoesMini = project.id === 'gestao-designacoes-seduc';
+  const isBonificacaoMini = project.id === 'sistema-seduc';
   const hasThumbnail = Boolean(project.thumbnail) && !thumbError;
   const hasLiveIframe =
+    !isDesignacoesMini &&
+    !isBonificacaoMini &&
     !project.thumbnail &&
     !project.disableCoverIframe &&
     Boolean(project.liveUrl) &&
@@ -178,7 +185,11 @@ function ProjectCover({
       className="group/cover relative block w-full overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer"
     >
       <div ref={containerRef} className="relative aspect-[16/10] w-full overflow-hidden">
-        {hasThumbnail && project.thumbnail ? (
+        {isDesignacoesMini ? (
+          <DesignacoesMiniCover prefersReduced={Boolean(prefersReduced)} />
+        ) : isBonificacaoMini ? (
+          <BonificacaoMiniCover prefersReduced={Boolean(prefersReduced)} />
+        ) : hasThumbnail && project.thumbnail ? (
           <>
             <img
               src={resolvePublicAsset(project.thumbnail)}
@@ -186,7 +197,11 @@ function ProjectCover({
               loading="lazy"
               decoding="async"
               onError={() => setThumbError(true)}
-              className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover/cover:scale-[1.03]"
+              className={`h-full w-full object-cover object-top ${
+                prefersReduced
+                  ? ''
+                  : 'transition-transform duration-500 ease-out group-hover/cover:scale-[1.03]'
+              }`}
             />
             <div
               aria-hidden="true"
