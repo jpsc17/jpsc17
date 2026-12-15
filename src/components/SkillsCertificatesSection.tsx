@@ -16,6 +16,7 @@ import { useLanguage } from '../context/LanguageContext';
 import certificadosData from '../data/certificados.json';
 import { PROFILE } from '../data/profile';
 import { UI_COPY } from '../i18n/translations';
+import { ScrollReveal } from './ScrollReveal';
 import { TechIcon } from './TechIcon';
 
 interface RawCertificate {
@@ -315,8 +316,10 @@ export function SkillsCertificatesSection() {
           {SKILL_AREAS.map((area, idx) => {
             const areaCopy = metricsCopy.skillAreas[idx];
             return (
-              <div
+              <ScrollReveal
                 key={areaCopy.title}
+                delay={idx * 0.065}
+                y={24}
                 className="flex flex-col gap-3 py-6 sm:px-5 first:sm:pl-0 last:lg:pr-0"
               >
                 <div>
@@ -339,7 +342,7 @@ export function SkillsCertificatesSection() {
                     </span>
                   ))}
                 </div>
-              </div>
+              </ScrollReveal>
             );
           })}
         </div>
@@ -481,64 +484,70 @@ export function SkillsCertificatesSection() {
           {visibleCertificates.length > 0 ? (
             <>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {visibleCertificates.map((cert) => {
+                {visibleCertificates.map((cert, idx) => {
                   const showRealImage = Boolean(cert.imagem) && !brokenImages[cert.id];
                   return (
-                    <button
+                    <ScrollReveal
                       key={cert.id}
-                      type="button"
-                      onClick={() => setSelectedCert(cert)}
-                      aria-label={`${cert.titulo} — ${cert.issuer} (${cert.data})`}
-                      className="group flex flex-col overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left transition-colors duration-150 hover:border-[var(--accent-primary)] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-primary)]"
+                      delay={(idx % 6) * 0.065}
+                      y={28}
+                      className="h-full"
                     >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-surface-low)]">
-                        {showRealImage && cert.imagem ? (
-                          <img
-                            src={cert.imagem}
-                            alt={cert.titulo}
-                            loading="lazy"
-                            decoding="async"
-                            onError={() =>
-                              setBrokenImages((prev) => ({ ...prev, [cert.id]: true }))
-                            }
-                            className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                          />
-                        ) : (
-                          <div className="h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.03]">
-                            <CertificateFallbackCover cert={cert} compact />
-                          </div>
-                        )}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCert(cert)}
+                        aria-label={`${cert.titulo} — ${cert.issuer} (${cert.data})`}
+                        className="group flex h-full w-full flex-col overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left transition-colors duration-150 hover:border-[var(--accent-primary)] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-primary)]"
+                      >
+                        <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-surface-low)]">
+                          {showRealImage && cert.imagem ? (
+                            <img
+                              src={cert.imagem}
+                              alt={cert.titulo}
+                              loading="lazy"
+                              decoding="async"
+                              onError={() =>
+                                setBrokenImages((prev) => ({ ...prev, [cert.id]: true }))
+                              }
+                              className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <div className="h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.03]">
+                              <CertificateFallbackCover cert={cert} compact />
+                            </div>
+                          )}
+                        </div>
 
-                      <div className="flex flex-1 flex-col justify-between gap-2 p-4">
-                        <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)]">
-                            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-white/90 p-0.5 dark:bg-[#E6F0EC]/90">
-                              <img
-                                src={cert.issuerLogo}
-                                alt={cert.issuer}
-                                loading="lazy"
-                                className="h-full w-full object-contain"
-                              />
+                        <div className="flex flex-1 flex-col justify-between gap-2 p-4">
+                          <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                            <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)]">
+                              <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-white/90 p-0.5 dark:bg-[#E6F0EC]/90">
+                                <img
+                                  src={cert.issuerLogo}
+                                  alt={cert.issuer}
+                                  loading="lazy"
+                                  className="h-full w-full object-contain"
+                                />
+                              </span>
+                              <span>{cert.issuer}</span>
                             </span>
-                            <span>{cert.issuer}</span>
+                            <span className="text-[var(--ink-muted)] tabular-nums">{cert.data}</span>
+                          </div>
+
+                          <span className="line-clamp-2 font-display text-sm font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
+                            {cert.titulo}
                           </span>
-                          <span className="text-[var(--ink-muted)] tabular-nums">{cert.data}</span>
-                        </div>
 
-                        <span className="line-clamp-2 font-display text-sm font-bold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
-                          {cert.titulo}
-                        </span>
-
-                        <div className="flex items-center justify-between pt-1 font-mono text-[11px] text-[var(--ink-secondary)]">
-                          <span className="truncate">{certCopy.categories[cert.category]}</span>
-                          <ArrowUpRight
-                            className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-primary)]"
-                            aria-hidden="true"
-                          />
+                          <div className="flex items-center justify-between pt-1 font-mono text-[11px] text-[var(--ink-secondary)]">
+                            <span className="truncate">{certCopy.categories[cert.category]}</span>
+                            <ArrowUpRight
+                              className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-primary)]"
+                              aria-hidden="true"
+                            />
+                          </div>
                         </div>
-                      </div>
-                    </button>
+                      </button>
+                    </ScrollReveal>
                   );
                 })}
               </div>

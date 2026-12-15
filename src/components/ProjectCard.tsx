@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Lock } from 'lucide-react';
 import seducLogo from '../assets/institutions/seduc-pa.png';
 import { useLanguage } from '../context/LanguageContext';
@@ -242,6 +242,7 @@ export function ProjectCard({
   index,
 }: ProjectCardProps) {
   const { lang } = useLanguage();
+  const prefersReduced = useReducedMotion();
   const projectsCopy = UI_COPY[lang].projects;
   const cardCopy = projectsCopy.card;
   const enProject = lang === 'en' ? PROJECTS_EN[project.id] : undefined;
@@ -261,12 +262,14 @@ export function ProjectCard({
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
+      initial={prefersReduced ? false : { opacity: 0, y: 30, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.15 }}
+      exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
       transition={{
-        duration: 0.32,
-        delay: Math.min(index * 0.04, 0.2),
+        duration: prefersReduced ? 0 : 0.52,
+        delay: prefersReduced ? 0 : (index % 6) * 0.065,
+        ease: [0.22, 1, 0.36, 1],
       }}
       className="flex h-full flex-col gap-3.5"
     >

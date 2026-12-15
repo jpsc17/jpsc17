@@ -10,7 +10,9 @@ import { useLanguage } from '../context/LanguageContext';
 import { PROFILE } from '../data/profile';
 import { UI_COPY } from '../i18n/translations';
 import { formatDatePtBr } from '../utils/dateUtils';
-import { ParallaxWatermark } from './ParallaxWatermark';
+import { DitheringEarthBackdrop } from './DitheringEarthBackdrop';
+import { KineticSectionTitle } from './KineticSectionTitle';
+import { ScrollReveal } from './ScrollReveal';
 import { TechIcon } from './TechIcon';
 
 const HEATMAP_LEVEL_CLASSES: Record<number, string> = {
@@ -76,7 +78,8 @@ export function GithubEditorialSection() {
       id="github"
       className="relative scroll-mt-24 overflow-x-clip border-t border-[var(--border-hairline)] pt-12"
     >
-      <ParallaxWatermark text="GITHUB" direction={-1} />
+      <DitheringEarthBackdrop />
+      <KineticSectionTitle text="GITHUB" direction={1} />
 
       <div className="relative z-10 flex flex-col gap-8">
         {/* Cabeçalho Editorial da Telemetria */}
@@ -114,11 +117,13 @@ export function GithubEditorialSection() {
           </a>
         </div>
 
-        {/* 4 KPIs principais com divisórias 1px */}
-        <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] bg-[var(--bg-surface)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        {/* 4 KPIs principais com divisórias 1px e ScrollReveal escalonado */}
+        <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
           {kpis.map((kpi, idx) => (
-            <div
+            <ScrollReveal
               key={kpi.label}
+              delay={idx * 0.07}
+              y={24}
               className={`flex flex-col gap-1 px-5 py-5 ${
                 idx >= 2 ? 'sm:border-t sm:border-[var(--border-hairline)] lg:border-t-0' : ''
               } ${idx % 2 === 1 ? 'sm:border-l sm:border-[var(--border-hairline)] lg:border-l-0' : ''}`}
@@ -136,14 +141,17 @@ export function GithubEditorialSection() {
               <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
                 {kpi.detail}
               </span>
-            </div>
+            </ScrollReveal>
           ))}
         </div>
 
         {/* Grade Editorial: Gráfico Mensal (7 cols) + Linguagens & Evolução Anual (5 cols) */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Contribuições por Mês (12 meses) */}
-          <div className="flex flex-col justify-between gap-6 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 lg:col-span-7">
+          <ScrollReveal
+            delay={0.06}
+            className="flex flex-col justify-between gap-6 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 lg:col-span-7"
+          >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h4 className="font-display text-base font-bold text-[var(--ink-primary)]">
@@ -207,10 +215,13 @@ export function GithubEditorialSection() {
                 );
               })}
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Linguagens + Evolução Anual (2024–2026) */}
-          <div className="flex flex-col justify-between gap-6 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 lg:col-span-5">
+          <ScrollReveal
+            delay={0.13}
+            className="flex flex-col justify-between gap-6 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 lg:col-span-5"
+          >
             <div>
               <h4 className="font-display text-base font-bold text-[var(--ink-primary)]">
                 {copy.languagesTitle}
@@ -284,11 +295,14 @@ export function GithubEditorialSection() {
                 })}
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
 
         {/* Calendário Interativo de 53 Semanas */}
-        <div className="rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <ScrollReveal
+          delay={0.08}
+          className="rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h4 className="font-display text-base font-bold text-[var(--ink-primary)]">
@@ -336,7 +350,7 @@ export function GithubEditorialSection() {
               ))}
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </div>
     </div>
   );

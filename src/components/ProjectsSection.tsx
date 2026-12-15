@@ -4,8 +4,9 @@ import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_COPY } from '../i18n/translations';
 import type { Project, ProjectCategory } from '../types/project';
-import { ParallaxWatermark } from './ParallaxWatermark';
+import { KineticSectionTitle } from './KineticSectionTitle';
 import { ProjectCard } from './ProjectCard';
+import { ScrollReveal } from './ScrollReveal';
 
 interface ProjectsSectionProps {
   projects: Project[];
@@ -104,10 +105,10 @@ export function ProjectsSection({
       id="projetos"
       className="relative z-10 scroll-mt-20 overflow-x-clip border-t border-[var(--border-hairline)] px-4 py-16 sm:px-6 sm:py-20"
     >
-      <ParallaxWatermark text={lang === 'en' ? 'PROJECTS' : 'PROJETOS'} direction={1} />
+      <KineticSectionTitle text={lang === 'en' ? 'PROJECTS' : 'PROJETOS'} direction={-1} />
 
       <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-8">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <ScrollReveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end" useClip={false}>
           <div className="flex max-w-xl flex-col gap-2">
             <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)]">
               {lang === 'en' ? '// FEATURED PROJECTS' : '// PROJETOS EM DESTAQUE'}
@@ -189,7 +190,7 @@ export function ProjectsSection({
               </p>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {visibleProjects.length > 0 ? (
           <>

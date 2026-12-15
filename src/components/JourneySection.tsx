@@ -4,7 +4,8 @@ import { ArrowRight, CheckCircle2, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { MISSIONS, type MissionItem, type MissionStatus } from '../data/missions';
 import { MISSIONS_EN, UI_COPY } from '../i18n/translations';
-import { ParallaxWatermark } from './ParallaxWatermark';
+import { KineticSectionTitle } from './KineticSectionTitle';
+import { ScrollReveal } from './ScrollReveal';
 import { TechIcon } from './TechIcon';
 
 interface JourneySectionProps {
@@ -166,10 +167,10 @@ export function JourneySection({ onPreviewProjectById }: JourneySectionProps) {
       id="jornada"
       className="relative z-10 scroll-mt-20 overflow-x-clip border-t border-[var(--border-hairline)] px-4 py-16 sm:px-6 sm:py-20"
     >
-      <ParallaxWatermark text={lang === 'en' ? 'JOURNEY' : 'JORNADA'} direction={1} />
+      <KineticSectionTitle text={lang === 'en' ? 'JOURNEY' : 'JORNADA'} direction={1} />
 
       <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-10">
-        <div className="flex max-w-2xl flex-col gap-2">
+        <ScrollReveal className="flex max-w-2xl flex-col gap-2">
           <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)]">
             {lang === 'en' ? '// CHALLENGE JOURNEY' : '// JORNADA DE DESAFIOS'}
           </span>
@@ -179,10 +180,10 @@ export function JourneySection({ onPreviewProjectById }: JourneySectionProps) {
           <p className="text-[15px] leading-relaxed text-[var(--ink-secondary)] text-pretty">
             {copy.subtitle}
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* Desktop: Lista editorial à esquerda (barra Teal 2px) + detalhe direto à direita */}
-        <div className="hidden lg:grid lg:grid-cols-12 lg:items-start lg:gap-10">
+        <ScrollReveal delay={0.07} amount="some" useClip={false} className="hidden lg:grid lg:grid-cols-12 lg:items-start lg:gap-10">
           <div
             role="tablist"
             aria-label={copy.heading}
@@ -250,7 +251,7 @@ export function JourneySection({ onPreviewProjectById }: JourneySectionProps) {
               </motion.div>
             </AnimatePresence>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Mobile: Acordeão editorial em hairline */}
         <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] lg:hidden">

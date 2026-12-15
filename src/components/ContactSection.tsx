@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { PROFILE } from '../data/profile';
 import { UI_COPY } from '../i18n/translations';
 import { resolvePublicAsset } from '../utils/assetUrl';
+import { ScrollReveal } from './ScrollReveal';
 
 const WEB3FORMS_ACCESS_KEY =
   (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined)?.trim() || '';
@@ -92,7 +93,7 @@ export function ContactSection() {
     >
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 lg:grid-cols-12">
         {/* Esquerda: Chamada direta + fuso aberto (UTC-3) + ações */}
-        <div className="flex flex-col gap-6 lg:col-span-5">
+        <ScrollReveal amount="some" delay={0} className="flex flex-col gap-6 lg:col-span-5">
           <div className="flex flex-col gap-2">
             <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)]">
               {copy.eyebrow}
@@ -170,10 +171,10 @@ export function ContactSection() {
               />
             </a>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Direita: Formulário editorial minimalista com apenas bottom-border 1px */}
-        <div className="lg:col-span-7">
+        <ScrollReveal amount="some" delay={0.08} className="lg:col-span-7">
           <form onSubmit={handleSubmit} className="flex flex-col gap-6">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               <label className="flex flex-col gap-1">
@@ -275,7 +276,7 @@ export function ContactSection() {
               </button>
             </div>
           </form>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

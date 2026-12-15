@@ -7,6 +7,8 @@ import { ThemeProvider } from './context/ThemeContext';
 import type { Project } from './types/project';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { KineticMarquee } from './components/KineticMarquee';
+import { ScrollFrameSequence } from './components/ScrollFrameSequence';
 import { JourneySection } from './components/JourneySection';
 import { AiAssistantSection } from './components/AiAssistantSection';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -17,10 +19,8 @@ import { Footer } from './components/Footer';
 import { LivePreviewModal } from './components/LivePreviewModal';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { CommandPalette } from './components/CommandPalette';
-import { EditorialReveal } from './components/EditorialReveal';
-import { KineticMarquee } from './components/KineticMarquee';
-import { ScrollFrameSequence } from './components/ScrollFrameSequence';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { ScrollReveal } from './components/ScrollReveal';
 
 const projects = projectsData as Project[];
 
@@ -85,33 +85,33 @@ export function App() {
                 <KineticMarquee />
                 <ScrollFrameSequence />
 
-                <EditorialReveal>
+                <ScrollReveal amount="some" y={24} useClip={false}>
                   <JourneySection onPreviewProjectById={handlePreviewProjectById} />
-                </EditorialReveal>
+                </ScrollReveal>
 
-                <EditorialReveal>
+                <ScrollReveal amount="some" y={24} useClip={false}>
                   <AiAssistantSection />
-                </EditorialReveal>
+                </ScrollReveal>
 
-                <EditorialReveal>
+                <ScrollReveal amount="some" y={24} useClip={false}>
                   <ProjectsSection
                     projects={projects}
                     onPreviewProject={(project) => setActiveProject(project)}
                     onViewArchitecture={(project) => setCaseStudyProject(project)}
                   />
-                </EditorialReveal>
+                </ScrollReveal>
 
-                <EditorialReveal>
+                <ScrollReveal amount="some" y={24} useClip={false}>
                   <SkillsCertificatesSection />
-                </EditorialReveal>
+                </ScrollReveal>
 
-                <EditorialReveal>
+                <ScrollReveal amount="some" y={24} useClip={false}>
                   <BeyondCodeSection />
-                </EditorialReveal>
+                </ScrollReveal>
 
-                <EditorialReveal>
+                <ScrollReveal amount="some" y={24} useClip={false}>
                   <ContactSection />
-                </EditorialReveal>
+                </ScrollReveal>
               </main>
 
               <Footer />
