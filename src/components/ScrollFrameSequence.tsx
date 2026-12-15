@@ -6,6 +6,21 @@ import { resolvePublicAsset } from '../utils/assetUrl';
 
 const FRAME_COUNT = 63;
 
+function buildActiveIndices(isMobile: boolean): number[] {
+  if (!isMobile) {
+    return Array.from({ length: FRAME_COUNT }, (_, idx) => idx);
+  }
+  // Passo de 2 em 2 no mobile (~32 quadros), sempre incluindo o último quadro (62)
+  const indices: number[] = [];
+  for (let idx = 0; idx < FRAME_COUNT; idx += 2) {
+    indices.push(idx);
+  }
+  if (indices[indices.length - 1] !== FRAME_COUNT - 1) {
+    indices.push(FRAME_COUNT - 1);
+  }
+  return indices;
+}
+
 function getFrameUrl(index: number): string {
   const padded = String(Math.max(0, Math.min(FRAME_COUNT - 1, index)) + 1).padStart(3, '0');
   return resolvePublicAsset(`/frames/hero-core/frame_${padded}.webp`);
@@ -56,7 +71,8 @@ export function ScrollFrameSequence() {
   const imagesRef = useRef<Array<HTMLImageElement | null>>(
     Array.from({ length: FRAME_COUNT }, () => null),
   );
-  const currentFrameRef = useRef<number>(0);
+  const activeIndicesRef = useRef<number[]>(buildActiveIndices(false));
+  const currentSlotRef = useRef<number>(0);
   const rafRef = useRef<number>(0);
 
   const { scrollYProgress } = useScroll({
@@ -70,15 +86,20 @@ export function ScrollFrameSequence() {
     mass: 0.4,
   });
 
-  // Preload progressivo (frame inicial imediato + restante em lotes) e redimensionamento Retina
+  // Preload progressivo disparado ao se aproximar da viewport + passo 2 no mobile + Retina DPR
   useEffect(() => {
     if (typeof window === 'undefined') return;
     let cancelled = false;
+    let startedPreload = false;
 
-    const initialIndex = prefersReduced ? FRAME_COUNT - 1 : 0;
-    currentFrameRef.current = initialIndex;
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    const activeIndices = buildActiveIndices(isMobile);
+    activeIndicesRef.current = activeIndices;
+
+    const initialSlot = prefersReduced ? activeIndices.length - 1 : 0;
+    currentSlotRef.current = initialSlot;
     if (frameCounterRef.current) {
-      frameCounterRef.current.textContent = `${String(initialIndex + 1).padStart(2, '0')} / ${FRAME_COUNT}`;
+      frameCounterRef.current.textContent = `${String(initialSlot + 1).padStart(2, '0')} / ${activeIndices.length}`;
     }
 
     const syncCanvasSizeAndDraw = () => {
@@ -93,7 +114,8 @@ export function ScrollFrameSequence() {
         canvas.height = nextH;
       }
 
-      const targetImg = imagesRef.current[currentFrameRef.current];
+      const targetFrameIdx = activeIndicesRef.current[currentSlotRef.current] ?? 0;
+      const targetImg = imagesRef.current[targetFrameIdx];
       if (targetImg && targetImg.complete && targetImg.naturalWidth > 0) {
         drawCoverFrame(canvas, targetImg);
       } else {
@@ -114,13 +136,13 @@ export function ScrollFrameSequence() {
       });
     };
 
-    const loadFrame = (idx: number): Promise<void> =>
+    const loadFrame = (frameIndex: number): Promise<void> =>
       new Promise((resolve) => {
         if (cancelled) {
           resolve();
           return;
         }
-        const existing = imagesRef.current[idx];
+        const existing = imagesRef.current[frameIndex];
         if (existing && existing.complete) {
           resolve();
           return;
@@ -129,70 +151,93 @@ export function ScrollFrameSequence() {
         img.decoding = 'async';
         img.onload = () => {
           if (cancelled) return;
-          imagesRef.current[idx] = img;
-          if (idx === currentFrameRef.current || idx === initialIndex) {
+          imagesRef.current[frameIndex] = img;
+          const activeFrameIdx = activeIndicesRef.current[currentSlotRef.current] ?? 0;
+          if (frameIndex === activeFrameIdx || frameIndex === activeIndices[initialSlot]) {
             scheduleDraw();
           }
           resolve();
         };
         img.onerror = () => resolve();
-        img.src = getFrameUrl(idx);
+        img.src = getFrameUrl(frameIndex);
       });
+
+    const startPreload = () => {
+      if (startedPreload || cancelled) return;
+      startedPreload = true;
+
+      const firstFrameIndex = activeIndices[initialSlot] ?? 0;
+      void loadFrame(firstFrameIndex).then(async () => {
+        if (cancelled || prefersReduced) return;
+        const batchSize = isMobile ? 4 : 6;
+        const remainingIndices = activeIndices.filter((idx) => idx !== firstFrameIndex);
+        for (let start = 0; start < remainingIndices.length; start += batchSize) {
+          if (cancelled) break;
+          const chunk = remainingIndices.slice(start, start + batchSize);
+          await Promise.all(chunk.map((idx) => loadFrame(idx)));
+        }
+      });
+    };
 
     syncCanvasSizeAndDraw();
 
-    let observer: ResizeObserver | undefined;
+    let resizeObserver: ResizeObserver | undefined;
     if (stageBoxRef.current && typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(syncCanvasSizeAndDraw);
-      observer.observe(stageBoxRef.current);
+      resizeObserver = new ResizeObserver(syncCanvasSizeAndDraw);
+      resizeObserver.observe(stageBoxRef.current);
     } else {
       window.addEventListener('resize', syncCanvasSizeAndDraw);
     }
 
-    // Carrega o primeiro frame visível imediatamente; se reduzido, fica só nele
-    void loadFrame(initialIndex).then(async () => {
-      if (cancelled || prefersReduced) return;
-      const batchSize = 6;
-      for (let start = 0; start < FRAME_COUNT; start += batchSize) {
-        if (cancelled) break;
-        const batch: Promise<void>[] = [];
-        for (let idx = start; idx < Math.min(FRAME_COUNT, start + batchSize); idx += 1) {
-          if (idx !== initialIndex) {
-            batch.push(loadFrame(idx));
+    let io: IntersectionObserver | undefined;
+    const container = containerRef.current;
+    if (container && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            io?.disconnect();
+            startPreload();
           }
-        }
-        await Promise.all(batch);
-      }
-    });
+        },
+        { rootMargin: '400px 0px' },
+      );
+      io.observe(container);
+    } else {
+      startPreload();
+    }
 
     return () => {
       cancelled = true;
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
-      if (observer) observer.disconnect();
+      io?.disconnect();
+      if (resizeObserver) resizeObserver.disconnect();
       else window.removeEventListener('resize', syncCanvasSizeAndDraw);
     };
   }, [prefersReduced]);
 
-  // Sincronia 60fps com scroll suavizado (redesenha apenas quando o índice muda)
+  // Sincronia 60fps com scroll suavizado (redesenha apenas quando o slot muda)
   useEffect(() => {
     if (prefersReduced) return;
 
     const unsubscribe = smoothProgress.on('change', (latest) => {
+      const indices = activeIndicesRef.current;
+      const totalSlots = indices.length;
       const clamped = Math.max(0, Math.min(1, latest));
-      const nextIndex = Math.min(FRAME_COUNT - 1, Math.round(clamped * (FRAME_COUNT - 1)));
-      if (nextIndex === currentFrameRef.current) return;
+      const nextSlot = Math.min(totalSlots - 1, Math.round(clamped * (totalSlots - 1)));
+      if (nextSlot === currentSlotRef.current) return;
 
-      currentFrameRef.current = nextIndex;
+      currentSlotRef.current = nextSlot;
       if (frameCounterRef.current) {
-        frameCounterRef.current.textContent = `${String(nextIndex + 1).padStart(2, '0')} / ${FRAME_COUNT}`;
+        frameCounterRef.current.textContent = `${String(nextSlot + 1).padStart(2, '0')} / ${totalSlots}`;
       }
 
+      const targetFrameIdx = indices[nextSlot] ?? 0;
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
       rafRef.current = window.requestAnimationFrame(() => {
         rafRef.current = 0;
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const img = imagesRef.current[nextIndex];
+        const img = imagesRef.current[targetFrameIdx];
         if (img && img.complete && img.naturalWidth > 0) {
           drawCoverFrame(canvas, img);
         }
@@ -203,7 +248,7 @@ export function ScrollFrameSequence() {
   }, [prefersReduced, smoothProgress]);
 
   const stageContent = (
-    <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10">
+    <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 px-4 sm:px-6 md:gap-8 lg:grid-cols-12 lg:gap-10">
       <div className="flex flex-col gap-3 lg:col-span-5">
         <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)]">
           {copy.eyebrow}
@@ -216,7 +261,7 @@ export function ScrollFrameSequence() {
         </p>
 
         {!prefersReduced && (
-          <div className="mt-2 inline-flex w-fit items-center gap-2 border-l-2 border-l-[var(--accent-primary)] pl-3 font-mono text-xs text-[var(--ink-secondary)]">
+          <div className="mt-1 inline-flex w-fit items-center gap-2 border-l-2 border-l-[var(--accent-primary)] pl-3 font-mono text-xs text-[var(--ink-secondary)]">
             <span>{copy.scrollHint}</span>
             <span aria-hidden="true" className="text-[var(--accent-primary)]">
               ↓
@@ -225,16 +270,16 @@ export function ScrollFrameSequence() {
         )}
       </div>
 
-      <div className="lg:col-span-7">
-        {/* Em Light Mode: moldura editorial escura intencional; em Dark Mode: máscara radial fundindo com #071311 */}
+      <div className="w-full lg:col-span-7">
+        {/* Light Mode: moldura escura intencional; Dark Mode: canvas transparente + lighten + máscara radial */}
         <div
           ref={stageBoxRef}
-          className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[#071311] dark:border-transparent dark:[mask-image:radial-gradient(ellipse_92%_90%_at_50%_50%,#000_72%,transparent_100%)]"
+          className="relative aspect-video w-full overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[#071311] md:aspect-[16/10] dark:border-transparent dark:bg-transparent"
         >
           <canvas
             ref={canvasRef}
             aria-label={copy.heading}
-            className="block h-full w-full"
+            className="block h-full w-full dark:mix-blend-lighten dark:[mask-image:radial-gradient(ellipse_72%_72%_at_50%_50%,black_55%,transparent_100%)] dark:[-webkit-mask-image:radial-gradient(ellipse_72%_72%_at_50%_50%,black_55%,transparent_100%)]"
           />
 
           <div className="pointer-events-none absolute right-3 bottom-3 z-10 inline-flex items-center gap-2 rounded-[2px] border border-[#1A3631] bg-[#071311]/85 px-2.5 py-1 font-mono text-[11px] text-[#99B5AC] backdrop-blur-xs">
@@ -253,7 +298,7 @@ export function ScrollFrameSequence() {
       <section
         ref={containerRef}
         aria-label={copy.heading}
-        className="relative z-10 border-b border-[var(--border-hairline)] py-14 sm:py-16"
+        className="relative border-b border-[var(--border-hairline)] py-12 sm:py-16"
       >
         {stageContent}
       </section>
@@ -264,9 +309,9 @@ export function ScrollFrameSequence() {
     <section
       ref={containerRef}
       aria-label={copy.heading}
-      className="relative z-10 min-h-[165vh] border-b border-[var(--border-hairline)] sm:min-h-[185vh]"
+      className="relative min-h-[125svh] border-b border-[var(--border-hairline)] md:min-h-[180svh]"
     >
-      <div className="sticky top-16 flex min-h-[calc(100vh-4rem)] items-center py-10 sm:py-12">
+      <div className="sticky top-16 flex min-h-[calc(100svh-4rem)] items-center py-8 sm:py-12">
         {stageContent}
       </div>
     </section>
