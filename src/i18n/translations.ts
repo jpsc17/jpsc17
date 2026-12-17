@@ -119,6 +119,7 @@ export const UI_COPY = {
           'Atuação em estudos técnicos e auditorias estratégicas da rede estadual, incluindo o estudo de complexidade de gestão escolar (2025–2026) e a auditoria de dados do Precatório do FUNDEF.',
           'Automação de rotinas administrativas e integração entre planilhas corporativas e bancos relacionais PostgreSQL na SAGEP.',
         ],
+        viewProjectsCta: 'Ver projetos da SEDUC →',
       },
       education: {
         institution: 'UNAMA — Universidade da Amazônia',
@@ -131,6 +132,15 @@ export const UI_COPY = {
           'Modelagem de Dados & SQL',
           'Redes de Computadores & Segurança',
         ],
+      },
+      availability: {
+        eyebrow: '// DISPONIBILIDADE',
+        statusMain: 'Disponível · Vagas Jr',
+        statusSub: 'Remoto ou Belém, PA',
+        focusLabel: 'Foco atual',
+        focusValue: 'Back-End · Full-Stack · Dados',
+        stackLabel: 'Stack principal',
+        stackValue: 'Python · TypeScript · Rust · PostgreSQL',
       },
     },
     milestones: {
@@ -554,6 +564,7 @@ export const UI_COPY = {
           'Conducted technical studies and strategic database audits for the state network, including the school management complexity study (2025–2026) and FUNDEF court-ordered settlement (Precatório) data auditing.',
           'Automated administrative workflows and data sync between corporate spreadsheets and relational PostgreSQL databases at SAGEP.',
         ],
+        viewProjectsCta: 'View SEDUC projects →',
       },
       education: {
         institution: 'UNAMA — University of Amazonia',
@@ -566,6 +577,15 @@ export const UI_COPY = {
           'Data Modeling & SQL',
           'Computer Networks & Security',
         ],
+      },
+      availability: {
+        eyebrow: '// AVAILABILITY',
+        statusMain: 'Available · Jr Roles',
+        statusSub: 'Remote or Belém, PA',
+        focusLabel: 'Current focus',
+        focusValue: 'Back-End · Full-Stack · Data',
+        stackLabel: 'Core stack',
+        stackValue: 'Python · TypeScript · Rust · PostgreSQL',
       },
     },
     milestones: {
