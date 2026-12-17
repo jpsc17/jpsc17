@@ -136,8 +136,8 @@
     ],
     "category": "Dados & BI",
     "repoUrl": "",
-    "liveUrl": "https://dashboard-fundef.vercel.app/",
-    "allowIframe": true,
+    "liveUrl": "",
+    "allowIframe": false,
     "featured": true,
     "isPrivate": true
   },

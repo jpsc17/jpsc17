@@ -5,6 +5,7 @@ import seducLogo from '../assets/institutions/seduc-pa.png';
 import { useLanguage } from '../context/LanguageContext';
 import { PROJECTS_EN, UI_COPY } from '../i18n/translations';
 import type { Project } from '../types/project';
+import { FundefMiniCover } from './covers/FundefMiniCover';
 import { TechIcon } from './TechIcon';
 
 interface CaseStudyModalProps {
@@ -72,6 +73,19 @@ const CASE_STUDIES_PT: Record<string, CaseStudyDetails> = {
     delivery:
       'Operação comercial completa unificando atendimento ao cliente, produção na cozinha e visibilidade financeira.',
   },
+  'auditoria-fundef-seduc': {
+    layers:
+      'Relatórios Bancários Banpará (49 folhas) → Pipeline Python de Conciliação → Base Auditada (Anonimizada) → Painel Next.js + Tailwind',
+    problem:
+      'Conciliar dezenas de relatórios bancários de pagamento do Precatório FUNDEF entre servidores ativos e herdeiros habilitados exigia cruzamento auditável e rastreamento de pendências de revisão.',
+    highlights: [
+      'Motor de auditoria cruzada consolidando lotes bancários, status de efetivação e ocorrências pendentes de revisão.',
+      'Painel analítico em 4 abas com resumo por grupo (Servidores vs. Herdeiros), filtros e consulta estruturada com proteção de PII.',
+      'Interface demonstrativa no portfólio operando exclusivamente com dados simulados/anonimizados em conformidade com a LGPD.',
+    ],
+    delivery:
+      'Painel interno de auditoria e prestação de contas desenvolvido para suporte à equipe da SEDUC-PA & Banpará.',
+  },
 };
 
 const CASE_STUDIES_EN: Record<string, CaseStudyDetails> = {
@@ -126,6 +140,19 @@ const CASE_STUDIES_EN: Record<string, CaseStudyDetails> = {
     ],
     delivery:
       'Full commercial platform unifying customer checkout, kitchen workflow, and financial oversight.',
+  },
+  'auditoria-fundef-seduc': {
+    layers:
+      'Banpará Banking Reports (49 sheets) → Python Reconciliation Pipeline → Audited Store (Anonymized) → Next.js + Tailwind Dashboard',
+    problem:
+      'Reconciling dozens of banking payment reports for the FUNDEF Court Order across active staff and legal heirs required auditable cross-checking and exception tracking.',
+    highlights: [
+      'Cross-audit reconciliation engine consolidating banking batches, settlement status, and records flagged for review.',
+      '4-tab analytical dashboard comparing Direct Staff vs. Legal Heirs with structured PII-protected lookup.',
+      'Portfolio showcase runs strictly with simulated/anonymized data in compliance with LGPD.',
+    ],
+    delivery:
+      'Internal audit and accountability dashboard engineered for SEDUC-PA & Banpará oversight.',
   },
 };
 
@@ -216,6 +243,22 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
             </div>
 
             <div className="mt-5 space-y-5">
+              {project.id === 'auditoria-fundef-seduc' && (
+                <div className="flex flex-col gap-2">
+                  <div className="aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[var(--border-hairline)]">
+                    <FundefMiniCover variant="modal" />
+                  </div>
+                  <p className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--ink-secondary)]">
+                    <Lock className="h-3 w-3 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span>
+                      {lang === 'en'
+                        ? 'Demonstrative interface with simulated/anonymized data in compliance with LGPD.'
+                        : 'Interface demonstrativa com dados simulados/anonimizados em conformidade com a LGPD.'}
+                    </span>
+                  </p>
+                </div>
+              )}
+
               <div>
                 <h4 className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--ink-secondary)] uppercase">
                   {copy.problemTitle}
