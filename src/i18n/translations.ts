@@ -104,7 +104,7 @@ export const UI_COPY = {
       heading: 'Sobre',
       bioParagraph1Prefix: 'Tenho',
       bioParagraph1Suffix:
-        'anos, moro em Belém (PA) e curso Análise e Desenvolvimento de Sistemas na UNAMA. Hoje atuo como estagiário de TI na SAGEP/SEDUC-PA, lidando direto com bases educacionais, auditoria de planilhas, scripts em Python e sistemas internos para a rede estadual.',
+        'anos, moro em Belém (PA) e curso Análise e Desenvolvimento de Sistemas na UNAMA. Atuo na SAGEP/SEDUC-PA construindo pipelines em Python, auditorias de dados e sistemas internos para a rede estadual — transformando planilhas complexas em software confiável.',
       bioParagraph2:
         'Fora do estágio, desenvolvo aplicações completas do banco de dados à interface — de plataformas de delivery com impressão automática de pedidos a painéis públicos com indicadores de quase mil escolas. Meu foco principal está em back-end com Node.js, Python e PostgreSQL, evoluindo continuamente em arquitetura Full-Stack.',
       experience: {
@@ -341,10 +341,15 @@ export const UI_COPY = {
       heading: 'Trajetória, operação ao vivo e quem sou fora do terminal',
       locationTag: 'BELÉM, PARÁ · AMAZÔNIA',
       personalBioLead:
-        'Quando fecho o editor, continuo em movimento: jogo futebol toda semana aqui em Belém, mantenho minha rotina de treino e curto jogos competitivos para descomprimir.',
+        'Fora do editor, acredito que constância no código vem de constância na vida. Jogo futebol toda semana em Belém, mantenho minha rotina firme na academia e uso jogos competitivos para descomprimir.',
       personalBioBody:
-        'Acredito na construção de tecnologia de ponta a partir da Amazônia — conectando engenharia de dados, arquitetura web e impacto público real na rede estadual sem abrir mão das minhas raízes.',
-      personalPills: ['Futebol semanal', 'Treino & foco', 'Tech na Amazônia'],
+        'Quando estou programando, quase sempre tem som rolando — ali ao lado está a minha playlist pessoal no YouTube Music, com as faixas que mais me acompanham.',
+      personalPills: [
+        '⚽ Futebol semanal',
+        '🏋️ Academia & disciplina',
+        '🎧 Minha playlist',
+        '📍 Belém, Amazônia',
+      ],
       spotify: {
         liveStatus: 'SPOTIFY · TOCANDO AGORA',
         recentlyPlayedStatus: 'SPOTIFY · ÚLTIMA OUVIDA',
@@ -356,6 +361,8 @@ export const UI_COPY = {
         endpointTag: '// PLAYLIST STUDIO',
       },
       playlist: {
+        personalTitle: 'MINHAS FAVORITAS · YOUTUBE MUSIC',
+        personalSubtitle: 'As músicas que mais escuto enquanto programo.',
         playingStatus: 'YT MUSIC · TOCANDO',
         pausedStatus: 'YT MUSIC · PLAYLIST',
         playLabel: 'Tocar faixa',
@@ -549,7 +556,7 @@ export const UI_COPY = {
       heading: 'About',
       bioParagraph1Prefix: "I'm",
       bioParagraph1Suffix:
-        "years old, based in Belém (PA, Brazil), and studying Systems Analysis & Development at UNAMA. I currently work as an IT Intern at SAGEP/SEDUC-PA, handling educational datasets, spreadsheet auditing, Python ETL scripts, and internal GovTech systems for the state school network.",
+        'years old, based in Belém (PA, Brazil), and studying Systems Analysis & Development at UNAMA. At SAGEP/SEDUC-PA I build Python pipelines, data audits, and internal systems for the state school network — turning complex spreadsheets into reliable software.',
       bioParagraph2:
         'Outside my internship, I build full end-to-end applications from database modeling to the user interface — from delivery platforms with automated thermal printing to public dashboards tracking nearly a thousand schools. My core focus is back-end engineering with Node.js, Python, and PostgreSQL while advancing across Full-Stack architecture.',
       experience: {
@@ -786,10 +793,15 @@ export const UI_COPY = {
       heading: 'Background, live telemetry, and life outside the terminal',
       locationTag: 'BELÉM, PARÁ · AMAZON',
       personalBioLead:
-        'Away from the keyboard I stay active — playing weekly soccer here in Belém, keeping a steady training routine, and unwinding with competitive games.',
+        'Outside the editor, I believe consistency in code comes from consistency in life. I play weekly soccer in Belém, keep a disciplined gym routine, and unwind with competitive games.',
       personalBioBody:
-        'I strongly believe in building high-standard software from the Amazon region — bridging data engineering, web architecture, and tangible public impact.',
-      personalPills: ['Weekly soccer', 'Training & focus', 'Amazon Tech'],
+        "Whenever I'm coding, music is almost always playing — right next to this is my personal YouTube Music playlist with the tracks that keep me in flow.",
+      personalPills: [
+        '⚽ Weekly soccer',
+        '🏋️ Gym & discipline',
+        '🎧 My playlist',
+        '📍 Belém, Amazonia',
+      ],
       spotify: {
         liveStatus: 'SPOTIFY · NOW PLAYING',
         recentlyPlayedStatus: 'SPOTIFY · RECENTLY PLAYED',
@@ -801,6 +813,8 @@ export const UI_COPY = {
         endpointTag: '// STUDIO PLAYLIST',
       },
       playlist: {
+        personalTitle: 'MY FAVORITES · YOUTUBE MUSIC',
+        personalSubtitle: 'The tracks I listen to most while coding.',
         playingStatus: 'YT MUSIC · PLAYING',
         pausedStatus: 'YT MUSIC · PLAYLIST',
         playLabel: 'Play track',
