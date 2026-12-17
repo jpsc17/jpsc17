@@ -1,11 +1,6 @@
-name: Deploy Portfolio to GitHub Pages
+name: Redirect GitHub Pages to Vercel
 
 on:
-  push:
-    branches:
-      - feat/portfolio
-  schedule:
-    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -15,37 +10,36 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout feat/portfolio
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Sync GitHub metrics
-        env:
-          GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run sync:github
-
-      - name: Build production bundle
-        env:
-          VITE_BASE_PATH: /jpsc17/
-        run: npm run build
-
-      - name: Prepare GitHub Pages SPA fallback
+      - name: Generate redirect page
         run: |
-          cp dist/index.html dist/404.html
-          touch dist/.nojekyll
+          mkdir -p redirect-dist
+          cat <<'EOF' > redirect-dist/index.html
+          <!DOCTYPE html>
+          <html lang="pt-BR">
+            <head>
+              <meta charset="UTF-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+              <title>João Paulo Gomes — Portfólio</title>
+              <link rel="canonical" href="https://jpsc17.vercel.app/" />
+              <meta http-equiv="refresh" content="0; url=https://jpsc17.vercel.app/" />
+              <script>
+                window.location.replace("https://jpsc17.vercel.app/" + window.location.hash);
+              </script>
+            </head>
+            <body style="font-family: system-ui, sans-serif; background: #071311; color: #e2f1ee; display: grid; place-items: center; height: 100vh; margin: 0;">
+              <p>
+                Redirecionando para o novo portfólio:
+                <a href="https://jpsc17.vercel.app/" style="color: #2dd4bf;">jpsc17.vercel.app</a>...
+              </p>
+            </body>
+          </html>
+          EOF
+          cp redirect-dist/index.html redirect-dist/404.html
+          touch redirect-dist/.nojekyll
 
-      - name: Deploy to gh-pages branch
+      - name: Deploy redirect to gh-pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
-          publish_dir: ./dist
+          publish_dir: ./redirect-dist
