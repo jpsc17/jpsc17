@@ -10,9 +10,9 @@ function buildActiveIndices(isMobile: boolean): number[] {
   if (!isMobile) {
     return Array.from({ length: FRAME_COUNT }, (_, idx) => idx);
   }
-  // Passo de 2 em 2 no mobile (~32 quadros), sempre incluindo o último quadro (62)
+  // Passo de 3 em 3 no mobile (~21 quadros) para scroll 100% fluido
   const indices: number[] = [];
-  for (let idx = 0; idx < FRAME_COUNT; idx += 2) {
+  for (let idx = 0; idx < FRAME_COUNT; idx += 3) {
     indices.push(idx);
   }
   if (indices[indices.length - 1] !== FRAME_COUNT - 1) {
@@ -106,7 +106,9 @@ export function ScrollFrameSequence() {
       const box = stageBoxRef.current;
       const canvas = canvasRef.current;
       if (!box || !canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = isMobile
+        ? Math.min(window.devicePixelRatio || 1, 1.25)
+        : Math.min(window.devicePixelRatio || 1, 1.5);
       const nextW = Math.max(1, Math.round(box.clientWidth * dpr));
       const nextH = Math.max(1, Math.round(box.clientHeight * dpr));
       if (canvas.width !== nextW || canvas.height !== nextH) {
@@ -151,12 +153,20 @@ export function ScrollFrameSequence() {
         img.decoding = 'async';
         img.onload = () => {
           if (cancelled) return;
-          imagesRef.current[frameIndex] = img;
-          const activeFrameIdx = activeIndicesRef.current[currentSlotRef.current] ?? 0;
-          if (frameIndex === activeFrameIdx || frameIndex === activeIndices[initialSlot]) {
-            scheduleDraw();
+          const finishLoad = () => {
+            if (cancelled) return;
+            imagesRef.current[frameIndex] = img;
+            const activeFrameIdx = activeIndicesRef.current[currentSlotRef.current] ?? 0;
+            if (frameIndex === activeFrameIdx || frameIndex === activeIndices[initialSlot]) {
+              scheduleDraw();
+            }
+            resolve();
+          };
+          if (typeof img.decode === 'function') {
+            img.decode().then(finishLoad, finishLoad);
+          } else {
+            finishLoad();
           }
-          resolve();
         };
         img.onerror = () => resolve();
         img.src = getFrameUrl(frameIndex);
@@ -169,12 +179,13 @@ export function ScrollFrameSequence() {
       const firstFrameIndex = activeIndices[initialSlot] ?? 0;
       void loadFrame(firstFrameIndex).then(async () => {
         if (cancelled || prefersReduced) return;
-        const batchSize = isMobile ? 4 : 6;
+        const batchSize = isMobile ? 2 : 4;
         const remainingIndices = activeIndices.filter((idx) => idx !== firstFrameIndex);
         for (let start = 0; start < remainingIndices.length; start += batchSize) {
           if (cancelled) break;
           const chunk = remainingIndices.slice(start, start + batchSize);
           await Promise.all(chunk.map((idx) => loadFrame(idx)));
+          await new Promise<void>((r) => window.setTimeout(r, isMobile ? 24 : 12));
         }
       });
     };
@@ -279,10 +290,10 @@ export function ScrollFrameSequence() {
           <canvas
             ref={canvasRef}
             aria-label={copy.heading}
-            className="block h-full w-full dark:mix-blend-lighten dark:[mask-image:radial-gradient(ellipse_72%_72%_at_50%_50%,black_55%,transparent_100%)] dark:[-webkit-mask-image:radial-gradient(ellipse_72%_72%_at_50%_50%,black_55%,transparent_100%)]"
+            className="block h-full w-full will-change-transform dark:mix-blend-lighten dark:[mask-image:radial-gradient(ellipse_72%_72%_at_50%_50%,black_55%,transparent_100%)] dark:[-webkit-mask-image:radial-gradient(ellipse_72%_72%_at_50%_50%,black_55%,transparent_100%)]"
           />
 
-          <div className="pointer-events-none absolute right-3 bottom-3 z-10 inline-flex items-center gap-2 rounded-[2px] border border-[#1A3631] bg-[#071311]/85 px-2.5 py-1 font-mono text-[11px] text-[#99B5AC] backdrop-blur-xs">
+          <div className="pointer-events-none absolute right-3 bottom-3 z-10 inline-flex items-center gap-2 rounded-[2px] border border-[#1A3631] bg-[#071311]/92 px-2.5 py-1 font-mono text-[11px] text-[#99B5AC]">
             <span className="text-[#2DD4BF]">{copy.frameLabel}</span>
             <span ref={frameCounterRef} className="tabular-nums text-[#F0FDF9]">
               {prefersReduced ? `${FRAME_COUNT} / ${FRAME_COUNT}` : `01 / ${FRAME_COUNT}`}

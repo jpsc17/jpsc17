@@ -46,8 +46,8 @@ export function PlaylistMiniPlayer() {
   };
 
   return (
-    <div className="relative py-4">
-      <div className="flex items-start justify-between gap-3">
+    <div className="relative py-2">
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3.5">
           {/* Capa da faixa (YouTube thumbnail com fallback para ícone) */}
           <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
@@ -118,41 +118,43 @@ export function PlaylistMiniPlayer() {
           </div>
         </div>
 
-        {/* Controles compactos */}
-        <div className="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label={copy.prevLabel}
-            title={copy.prevLabel}
-            className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
-          >
-            <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+        {/* Controles compactos (largura total e fácil acesso no mobile 375px) */}
+        <div className="flex w-full shrink-0 items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2.5 sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label={copy.prevLabel}
+              title={copy.prevLabel}
+              className="flex h-8 w-8 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer sm:h-7 sm:w-7"
+            >
+              <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setIsPlaying((prev) => !prev)}
-            aria-label={isPlaying ? copy.pauseLabel : copy.playLabel}
-            title={isPlaying ? copy.pauseLabel : copy.playLabel}
-            className="flex h-7 w-7 items-center justify-center rounded-[2px] bg-[var(--accent-primary)] text-[var(--on-accent-primary)] transition-opacity hover:opacity-90 cursor-pointer"
-          >
-            {isPlaying ? (
-              <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <Play className="h-3.5 w-3.5 translate-x-[0.5px]" aria-hidden="true" />
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsPlaying((prev) => !prev)}
+              aria-label={isPlaying ? copy.pauseLabel : copy.playLabel}
+              title={isPlaying ? copy.pauseLabel : copy.playLabel}
+              className="flex h-8 w-8 items-center justify-center rounded-[2px] bg-[var(--accent-primary)] text-[var(--on-accent-primary)] transition-opacity hover:opacity-90 cursor-pointer sm:h-7 sm:w-7"
+            >
+              {isPlaying ? (
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Play className="h-3.5 w-3.5 translate-x-[0.5px]" aria-hidden="true" />
+              )}
+            </button>
 
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label={copy.nextLabel}
-            title={copy.nextLabel}
-            className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
-          >
-            <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label={copy.nextLabel}
+              title={copy.nextLabel}
+              className="flex h-8 w-8 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer sm:h-7 sm:w-7"
+            >
+              <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
 
           <button
             type="button"
@@ -160,7 +162,7 @@ export function PlaylistMiniPlayer() {
             aria-expanded={showQueue}
             aria-label={copy.queueToggleLabel}
             title={copy.queueToggleLabel}
-            className={`inline-flex h-7 items-center gap-1 rounded-[2px] border px-2 font-mono text-[11px] transition-colors cursor-pointer ${
+            className={`inline-flex h-8 items-center gap-1.5 rounded-[2px] border px-2.5 font-mono text-[11px] transition-colors cursor-pointer sm:h-7 sm:px-2 ${
               showQueue
                 ? 'border-[var(--accent-primary)] bg-[var(--teal-tint)] text-[var(--on-teal-tint)]'
                 : 'border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--ink-primary)]'

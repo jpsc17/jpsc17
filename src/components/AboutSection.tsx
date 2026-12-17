@@ -4,18 +4,15 @@ import { useLanguage } from '../context/LanguageContext';
 import { EXPERIENCE, PROFILE } from '../data/profile';
 import { useBelemClock } from '../hooks/useBelemClock';
 import { formatExperienceDuration, UI_COPY } from '../i18n/translations';
-import { resolvePublicAsset } from '../utils/assetUrl';
 import { calculateAge } from '../utils/dateUtils';
-import { GithubEditorialSection } from './GithubEditorialSection';
 import { PlaylistMiniPlayer } from './PlaylistMiniPlayer';
 
-export function BeyondCodeSection() {
+export function AboutSection() {
   const { lang } = useLanguage();
   const belemClock = useBelemClock();
 
   const copy = UI_COPY[lang].beyondCode;
   const aboutCopy = UI_COPY[lang].about;
-  const milestones = UI_COPY[lang].milestones;
 
   const age = calculateAge(
     PROFILE.birthDate.year,
@@ -33,19 +30,29 @@ export function BeyondCodeSection() {
       id="sobre"
       className="relative z-10 scroll-mt-20 border-t border-[var(--border-hairline)] px-4 py-16 sm:px-6 sm:py-20"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-12">
-        <div className="flex max-w-2xl flex-col gap-2">
-          <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)]">
-            {copy.eyebrow}
-          </span>
-          <h2 className="font-display text-[28px] leading-[1.2] font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[36px] text-balance">
-            {copy.heading}
-          </h2>
+      <div className="mx-auto flex max-w-6xl flex-col gap-10">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex max-w-2xl flex-col gap-2">
+            <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-primary)]">
+              {lang === 'en' ? '// ABOUT ME' : '// SOBRE MIM'}
+            </span>
+            <h2 className="font-display text-[28px] leading-[1.2] font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[36px] text-balance">
+              {aboutCopy.heading}
+            </h2>
+          </div>
+
+          {/* Relógio ao vivo Belém UTC-3 */}
+          <div className="inline-flex w-fit items-center gap-2.5 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-xs">
+            <span className="text-[var(--ink-secondary)]">{copy.belemLabel}</span>
+            <span className="font-semibold text-[var(--accent-primary)] tabular-nums">
+              {belemClock}
+            </span>
+          </div>
         </div>
 
-        {/* Bloco superior: Coluna Editorial Aberta (7 cols) + Telemetria Ao Vivo (5 cols) */}
+        {/* Grid principal: Bio + Experiência/Formação à esquerda (7 cols) | Playlist YT Music em destaque à direita (5 cols) */}
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-          {/* Esquerda: Texto pessoal aberto + Experiência SEDUC-PA + Formação UNAMA */}
+          {/* Esquerda: Texto pessoal + Experiência SEDUC-PA + Formação UNAMA */}
           <div className="flex flex-col gap-8 lg:col-span-7">
             <div className="flex flex-col gap-3">
               <span className="font-mono text-xs font-medium text-[var(--ink-secondary)]">
@@ -67,7 +74,7 @@ export function BeyondCodeSection() {
               </div>
             </div>
 
-            {/* Experiência (SEDUC-PA) + Formação (UNAMA) com divisórias hairline 1px */}
+            {/* Experiência (SEDUC-PA) + Formação (UNAMA) */}
             <div className="grid grid-cols-1 gap-8 border-t border-[var(--border-hairline)] pt-6 md:grid-cols-2">
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-3">
@@ -140,59 +147,17 @@ export function BeyondCodeSection() {
             </div>
           </div>
 
-          {/* Direita: Telemetria Ao Vivo (Playlist YouTube Music + Horário de Belém) */}
-          <div
-            id="metricas"
-            className="scroll-mt-24 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] lg:col-span-5"
-          >
-            {/* Mini-Player Playlist YouTube Music (13 faixas) */}
-            <PlaylistMiniPlayer />
-
-            {/* Horário de Belém */}
-            <div className="flex items-center justify-between py-3 font-mono text-xs">
-              <span className="text-[var(--ink-secondary)]">{copy.belemLabel}</span>
-              <span className="font-medium text-[var(--ink-primary)] tabular-nums">
-                {belemClock}
-              </span>
+          {/* Direita: Playlist YT Music em destaque claro no Desktop e Mobile */}
+          <div className="flex flex-col gap-3 lg:col-span-5 lg:sticky lg:top-24">
+            <div className="rounded-[2px] border border-[var(--accent-primary)]/35 bg-[var(--bg-surface)] p-4 sm:p-5">
+              <div className="mb-2 flex items-center justify-between border-b border-[var(--border-hairline)] pb-2.5 font-mono text-[11px]">
+                <span className="font-semibold tracking-[0.04em] text-[var(--accent-primary)]">
+                  {lang === 'en' ? '// CODING SOUNDTRACK' : '// TRILHA DE CÓDIGO'}
+                </span>
+                <span className="text-[var(--ink-muted)]">YouTube Music</span>
+              </div>
+              <PlaylistMiniPlayer />
             </div>
-          </div>
-        </div>
-
-        {/* Painel Completo de Métricas do GitHub (v1 resgatado em estética editorial) */}
-        <GithubEditorialSection />
-
-        {/* Base: Faixa editorial dos 3 marcos com proporção travada 16/10 e artes alinhadas */}
-        <div id="marcos" className="scroll-mt-24 flex flex-col gap-6 pt-2">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {milestones.items.map((item) => {
-              const badge = copy.milestoneBadges[item.id] ?? item.date;
-
-              return (
-                <article key={item.id} className="group flex flex-col gap-3">
-                  <div className="aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-container)]">
-                    <img
-                      src={item.image ? resolvePublicAsset(item.image) : seducLogo}
-                      alt={item.imageAlt}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                  </div>
-
-                  <div className="flex flex-col items-start gap-1">
-                    <span className="rounded-[2px] bg-[var(--amber-tint)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--on-amber-tint)]">
-                      {badge}
-                    </span>
-                    <h3 className="mt-1 font-display text-base font-bold text-[var(--ink-primary)]">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
-                      {item.summary}
-                    </p>
-                  </div>
-                </article>
-              );
-            })}
           </div>
         </div>
       </div>

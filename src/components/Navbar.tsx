@@ -14,7 +14,7 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
   const copy = UI_COPY[lang].navbar;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 px-4 backdrop-blur-sm transition-colors duration-200 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/98 px-4 transition-colors duration-200 sm:px-6">
       <nav
         aria-label="Navegação principal"
         className="mx-auto flex max-w-6xl items-center justify-between gap-3 py-3.5"

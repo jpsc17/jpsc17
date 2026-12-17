@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Send, Sparkles } from 'lucide-react';
 import { useGithubStats } from '../context/GithubStatsContext';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_COPY } from '../i18n/translations';
@@ -23,10 +23,10 @@ export function AiAssistantSection() {
     totalRepos: stats.summary.totalRepos,
   };
 
-  const [activePreset, setActivePreset] = useState<AssistantPresetId | undefined>('seduc');
-  const [question, setQuestion] = useState<string>(copy.initialQuestion);
-  const [answer, setAnswer] = useState<string>(copy.initialAnswer);
-  const [source, setSource] = useState<AskSource>('preset');
+  const [activePreset, setActivePreset] = useState<AssistantPresetId | undefined>(undefined);
+  const [question, setQuestion] = useState<string>('');
+  const [answer, setAnswer] = useState<string>('');
+  const [source, setSource] = useState<AskSource | 'idle'>('idle');
   const [customInput, setCustomInput] = useState('');
   const [remaining, setRemaining] = useState<number>(AI_MAX_PER_HOUR);
   const [isLoading, setIsLoading] = useState(false);
@@ -87,11 +87,13 @@ export function AiAssistantSection() {
   const trimmedLen = customInput.trim().length;
 
   const statusBadge =
-    source === 'api'
-      ? copy.sourceApi
+    source === 'idle' || source === 'api'
+      ? copy.onlineBadge
       : source === 'preset'
         ? copy.presetInstantBadge
         : copy.contextBadge;
+
+  const hasConversation = Boolean(question) || isLoading;
 
   return (
     <section
@@ -108,14 +110,16 @@ export function AiAssistantSection() {
           </h2>
         </div>
 
-        {/* Terminal Editorial Limpo (cantos secos 2px, zero balão de chat) */}
-        <div className="rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface-low)] px-5 py-2.5 sm:px-6">
-            <span className="font-mono text-xs text-[var(--ink-secondary)]">
-              {copy.terminalHeader}
+        {/* Terminal Editorial em destaque com borda/sombra Teal */}
+        <div className="rounded-[2px] border border-[var(--accent-primary)]/45 bg-[var(--bg-surface)] shadow-[0_0_0_1px_rgba(15,118,110,0.08),0_18px_42px_-24px_rgba(15,118,110,0.3)] dark:border-[#2DD4BF]/45 dark:shadow-[0_0_0_1px_rgba(45,212,191,0.12),0_18px_46px_-22px_rgba(45,212,191,0.28)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface-low)] px-5 py-3 sm:px-6">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-medium text-[var(--ink-primary)]">
+              <Sparkles className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{copy.terminalHeader}</span>
             </span>
-            <span className="font-mono text-xs font-medium text-[var(--accent-primary)]">
-              {statusBadge}
+            <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--accent-primary)]/35 bg-[var(--teal-tint)]/55 px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--on-teal-tint)] dark:bg-[#134E4A]/70 dark:text-[#2DD4BF]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{statusBadge}</span>
             </span>
           </div>
 
@@ -141,25 +145,34 @@ export function AiAssistantSection() {
               })}
             </div>
 
-            {/* Resposta objetiva em hairline Teal */}
+            {/* Área limpa pronta para perguntar OU resposta em hairline Teal */}
             <div className="flex flex-col gap-1.5 border-l-2 border-l-[var(--accent-primary)] py-1 pl-4">
-              <span className="font-mono text-xs font-medium text-[var(--accent-primary)]">
-                {`> ${question}`}
-              </span>
-              {isLoading ? (
-                <div className="flex items-center gap-2 py-2 font-mono text-xs text-[var(--ink-secondary)]">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  <span>{copy.submitLoading}</span>
-                </div>
+              {!hasConversation ? (
+                <p className="font-mono text-xs text-[var(--ink-secondary)]">
+                  <span className="font-semibold text-[var(--accent-primary)]">&gt; _ </span>
+                  {copy.idlePrompt}
+                </p>
               ) : (
                 <>
-                  <p className="max-w-3xl text-[15px] leading-relaxed text-[var(--ink-primary)] text-pretty">
-                    {answer}
-                  </p>
-                  {source === 'local-fallback' && (
-                    <span className="pt-1 font-mono text-[11px] text-[var(--ink-muted)]">
-                      {copy.localFallbackNotice}
-                    </span>
+                  <span className="font-mono text-xs font-medium text-[var(--accent-primary)]">
+                    {`> ${question}`}
+                  </span>
+                  {isLoading ? (
+                    <div className="flex items-center gap-2 py-2 font-mono text-xs text-[var(--ink-secondary)]">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      <span>{copy.submitLoading}</span>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="max-w-3xl text-[15px] leading-relaxed text-[var(--ink-primary)] text-pretty">
+                        {answer}
+                      </p>
+                      {source === 'local-fallback' && (
+                        <span className="pt-1 font-mono text-[11px] text-[var(--ink-muted)]">
+                          {copy.localFallbackNotice}
+                        </span>
+                      )}
+                    </>
                   )}
                 </>
               )}
@@ -181,16 +194,17 @@ export function AiAssistantSection() {
                     value={customInput}
                     onChange={(event) => setCustomInput(event.target.value)}
                     placeholder={copy.inputPlaceholder}
-                    className="w-full rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface-low)] px-3.5 py-2.5 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none dark:border-[#1A3631] dark:bg-[#0D1F1C] dark:focus:border-[#2DD4BF] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full rounded-[2px] border border-[var(--accent-primary)]/40 bg-[var(--bg-surface-low)] px-4 py-3 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none dark:border-[#2DD4BF]/35 dark:bg-[#0D1F1C] dark:focus:border-[#2DD4BF] disabled:cursor-not-allowed disabled:opacity-60"
                   />
                 </label>
 
                 <button
                   type="submit"
                   disabled={isExhausted || isLoading || trimmedLen < AI_MIN_QUESTION_LENGTH}
-                  className="inline-flex shrink-0 items-center justify-center rounded-[2px] bg-[var(--accent-primary)] px-6 py-2.5 text-xs font-semibold text-[var(--on-accent-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer sm:text-sm"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[2px] bg-[var(--accent-primary)] px-6 py-3 text-xs font-bold tracking-wide text-[var(--on-accent-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer sm:text-sm"
                 >
-                  {isLoading ? copy.submitLoading : copy.submitIdle}
+                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isLoading ? copy.submitLoading : copy.submitIdle}</span>
                 </button>
               </form>
 

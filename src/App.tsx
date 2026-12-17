@@ -13,7 +13,8 @@ import { JourneySection } from './components/JourneySection';
 import { AiAssistantSection } from './components/AiAssistantSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsCertificatesSection } from './components/SkillsCertificatesSection';
-import { BeyondCodeSection } from './components/BeyondCodeSection';
+import { AboutSection } from './components/AboutSection';
+import { TelemetryMilestonesSection } from './components/TelemetryMilestonesSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { LivePreviewModal } from './components/LivePreviewModal';
@@ -86,6 +87,10 @@ export function App() {
                 <ScrollFrameSequence />
 
                 <ScrollReveal amount="some" y={24} useClip={false}>
+                  <AboutSection />
+                </ScrollReveal>
+
+                <ScrollReveal amount="some" y={24} useClip={false}>
                   <JourneySection onPreviewProjectById={handlePreviewProjectById} />
                 </ScrollReveal>
 
@@ -106,7 +111,7 @@ export function App() {
                 </ScrollReveal>
 
                 <ScrollReveal amount="some" y={24} useClip={false}>
-                  <BeyondCodeSection />
+                  <TelemetryMilestonesSection />
                 </ScrollReveal>
 
                 <ScrollReveal amount="some" y={24} useClip={false}>

@@ -22,8 +22,19 @@ export function DynamicBackdrop() {
     return undefined;
   }, []);
 
-  // Oculta no Modo Claro (#F4F7F5) e respeita prefers-reduced-motion
-  if (theme !== 'dark' || prefersReduced || isDesktop === null) {
+  if (theme !== 'dark' || prefersReduced || !isDesktop) {
+    if (theme === 'dark' && isDesktop === false) {
+      return (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-20 overflow-hidden select-none"
+          style={{
+            background:
+              'radial-gradient(ellipse 85% 55% at 50% 15%, rgba(15, 118, 110, 0.2), transparent 72%)',
+          }}
+        />
+      );
+    }
     return null;
   }
 
