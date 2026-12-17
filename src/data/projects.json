@@ -121,6 +121,27 @@
     "isPrivate": true
   },
   {
+    "id": "auditoria-fundef-seduc",
+    "name": "Auditoria & Prestação de Contas — Precatório FUNDEF (SEDUC-PA & Banpará)",
+    "tagline": "GovTech · Auditoria de Dados · Dashboard Institucional",
+    "description": "Painel oficial de consulta e conciliação de 49 relatórios do Banpará (2024–2026), consolidando R$ 1.347.822.368,34 levantados em 77.910 registros para 26.360 CPFs (servidores e herdeiros), com 99,90% de pagamentos confirmados (R$ 1.346.432.386,23) e trilha auditável de 84 registros (R$ 1.389.982,11) aguardando revisão.",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Python",
+      "Auditoria",
+      "GovTech"
+    ],
+    "category": "Dados & BI",
+    "repoUrl": "",
+    "liveUrl": "https://dashboard-fundef.vercel.app/",
+    "allowIframe": true,
+    "featured": true,
+    "isPrivate": true
+  },
+  {
     "id": "prosolar-landing",
     "name": "Pró-Solar Engenharia",
     "tagline": "Landing page de alta conversão com simulador solar fotovoltaico em tempo real",

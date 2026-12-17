@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, Music2 } from 'lucide-react';
 import seducLogo from '../assets/institutions/seduc-pa.png';
 import unamaLogo from '../assets/institutions/unama.jpg';
 import { useLanguage } from '../context/LanguageContext';
@@ -9,17 +7,7 @@ import { formatExperienceDuration, UI_COPY } from '../i18n/translations';
 import { resolvePublicAsset } from '../utils/assetUrl';
 import { calculateAge } from '../utils/dateUtils';
 import { GithubEditorialSection } from './GithubEditorialSection';
-
-interface SpotifyTrackState {
-  isPlaying: boolean;
-  title: string;
-  artist: string;
-  albumImageUrl?: string;
-  songUrl?: string;
-}
-
-const SPOTIFY_ENDPOINT =
-  (import.meta.env.VITE_SPOTIFY_API_URL as string | undefined)?.trim() || '/api/spotify';
+import { PlaylistMiniPlayer } from './PlaylistMiniPlayer';
 
 export function BeyondCodeSection() {
   const { lang } = useLanguage();
@@ -28,52 +16,6 @@ export function BeyondCodeSection() {
   const copy = UI_COPY[lang].beyondCode;
   const aboutCopy = UI_COPY[lang].about;
   const milestones = UI_COPY[lang].milestones;
-
-  const [spotify, setSpotify] = useState<SpotifyTrackState | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    let currentController: AbortController | null = null;
-
-    const loadSpotify = () => {
-      currentController?.abort();
-      const controller = new AbortController();
-      currentController = controller;
-
-      fetch(SPOTIFY_ENDPOINT, { signal: controller.signal })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (!active || !data) return;
-          if (typeof data.title === 'string' && data.title.trim()) {
-            setSpotify({
-              isPlaying: Boolean(data.isPlaying),
-              title: data.title.trim(),
-              artist: typeof data.artist === 'string' && data.artist.trim() ? data.artist.trim() : 'Spotify',
-              albumImageUrl:
-                typeof data.albumImageUrl === 'string' && data.albumImageUrl.trim()
-                  ? data.albumImageUrl.trim()
-                  : undefined,
-              songUrl:
-                typeof data.songUrl === 'string' && data.songUrl.trim()
-                  ? data.songUrl.trim()
-                  : undefined,
-            });
-          }
-        })
-        .catch(() => {
-          // Endpoint opcional não configurado ou indisponível: mantém fallback elegante.
-        });
-    };
-
-    loadSpotify();
-    const intervalId = window.setInterval(loadSpotify, 30_000);
-
-    return () => {
-      active = false;
-      currentController?.abort();
-      window.clearInterval(intervalId);
-    };
-  }, []);
 
   const age = calculateAge(
     PROFILE.birthDate.year,
@@ -198,90 +140,13 @@ export function BeyondCodeSection() {
             </div>
           </div>
 
-          {/* Direita: Telemetria Ao Vivo (Spotify + GitHub real + Horário de Belém) */}
+          {/* Direita: Telemetria Ao Vivo (Playlist YouTube Music + Horário de Belém) */}
           <div
             id="metricas"
             className="scroll-mt-24 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] lg:col-span-5"
           >
-            {/* Faixa Spotify */}
-            <div className="flex items-center justify-between gap-4 py-4">
-              <div className="flex min-w-0 items-center gap-3.5">
-                {spotify?.albumImageUrl ? (
-                  <img
-                    src={spotify.albumImageUrl}
-                    alt={spotify.title}
-                    className="h-12 w-12 shrink-0 rounded-[2px] border border-[var(--border-hairline)] object-cover"
-                  />
-                ) : (
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--accent-primary)]">
-                    <Music2 className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                )}
-
-                <div className="flex min-w-0 flex-col">
-                  <div className="flex items-center gap-1.5">
-                    {spotify?.isPlaying ? (
-                      <span className="inline-flex h-3 items-end gap-0.5" aria-hidden="true">
-                        <span className="eq-bar-1 h-3 w-0.5 bg-[var(--accent-primary)]" />
-                        <span className="eq-bar-2 h-3 w-0.5 bg-[var(--accent-primary)]" />
-                        <span className="eq-bar-3 h-3 w-0.5 bg-[var(--accent-primary)]" />
-                      </span>
-                    ) : (
-                      <span className="inline-flex h-3 items-end gap-0.5 opacity-60" aria-hidden="true">
-                        <span className="h-1.5 w-0.5 bg-[var(--ink-muted)]" />
-                        <span className="h-2.5 w-0.5 bg-[var(--ink-muted)]" />
-                        <span className="h-2 w-0.5 bg-[var(--ink-muted)]" />
-                      </span>
-                    )}
-                    <span
-                      className={`font-mono text-[11px] font-medium ${
-                        spotify?.isPlaying ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-secondary)]'
-                      }`}
-                    >
-                      {spotify
-                        ? spotify.isPlaying
-                          ? copy.spotify.liveStatus
-                          : copy.spotify.recentlyPlayedStatus
-                        : copy.spotify.fallbackStatus}
-                    </span>
-                  </div>
-
-                  {spotify?.songUrl ? (
-                    <a
-                      href={spotify.songUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group inline-flex min-w-0 flex-col transition-colors hover:text-[var(--accent-primary)]"
-                    >
-                      <span className="inline-flex items-center gap-1 truncate font-display text-sm font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-primary)]">
-                        <span className="truncate">{spotify.title}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                      </span>
-                      <span className="truncate text-xs text-[var(--ink-secondary)] group-hover:text-[var(--accent-primary)]">
-                        {spotify.artist}
-                      </span>
-                    </a>
-                  ) : (
-                    <>
-                      <span className="truncate font-display text-sm font-bold text-[var(--ink-primary)]">
-                        {spotify?.title ?? copy.spotify.fallbackTrack}
-                      </span>
-                      <span className="truncate text-xs text-[var(--ink-secondary)]">
-                        {spotify?.artist ?? copy.spotify.fallbackArtist}
-                      </span>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              <span className="shrink-0 font-mono text-[11px] text-[var(--ink-muted)]">
-                {spotify
-                  ? spotify.isPlaying
-                    ? copy.spotify.liveTag
-                    : copy.spotify.recentlyPlayedTag
-                  : copy.spotify.endpointTag}
-              </span>
-            </div>
+            {/* Mini-Player Playlist YouTube Music (13 faixas) */}
+            <PlaylistMiniPlayer />
 
             {/* Horário de Belém */}
             <div className="flex items-center justify-between py-3 font-mono text-xs">

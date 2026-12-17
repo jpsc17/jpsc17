@@ -345,6 +345,15 @@ export const UI_COPY = {
         recentlyPlayedTag: '// HISTÓRICO',
         endpointTag: '// PLAYLIST STUDIO',
       },
+      playlist: {
+        playingStatus: 'YT MUSIC · TOCANDO',
+        pausedStatus: 'YT MUSIC · PLAYLIST',
+        playLabel: 'Tocar faixa',
+        pauseLabel: 'Pausar faixa',
+        prevLabel: 'Faixa anterior',
+        nextLabel: 'Próxima faixa',
+        queueToggleLabel: 'Abrir lista de músicas',
+      },
       github: {
         heading: 'Atividade no GitHub',
         commitsUnit: 'commits',
@@ -769,6 +778,15 @@ export const UI_COPY = {
         recentlyPlayedTag: '// RECENT',
         endpointTag: '// STUDIO PLAYLIST',
       },
+      playlist: {
+        playingStatus: 'YT MUSIC · PLAYING',
+        pausedStatus: 'YT MUSIC · PLAYLIST',
+        playLabel: 'Play track',
+        pauseLabel: 'Pause track',
+        prevLabel: 'Previous track',
+        nextLabel: 'Next track',
+        queueToggleLabel: 'Toggle playlist queue',
+      },
       github: {
         heading: 'GitHub Activity',
         commitsUnit: 'commits',
@@ -1011,6 +1029,11 @@ export const PROJECTS_EN: Record<string, ProjectTranslation> = {
     tagline: 'Electronic attendance PWA with geofencing perimeter and Rust back-end',
     description:
       'Official SAGEP/SEDUC-PA attendance PWA powered by Rust (Axum 0.8 + SQLx 0.8) and 13 PostgreSQL migrations: auditable UTC clock, on-demand LGPD geofence, Argon2/CSRF auth, and SHA-256 monthly seals.',
+  },
+  'auditoria-fundef-seduc': {
+    tagline: 'GovTech · Data Auditing · Institutional Dashboard',
+    description:
+      'Official audit and reconciliation dashboard covering 49 Banpará reports (2024–2026), consolidating R$ 1.347B across 77,910 records for 26,360 CPFs (staff and legal heirs), with 99.90% confirmed payments (R$ 1.346B) and an auditable trail of 84 records (R$ 1.39M) pending review.',
   },
   'prosolar-landing': {
     tagline: 'High-conversion landing page with real-time solar PV sizing simulator',

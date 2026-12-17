@@ -8,6 +8,7 @@ import type { Project, ProjectCategory } from '../types/project';
 import { resolvePublicAsset } from '../utils/assetUrl';
 import { BonificacaoMiniCover } from './covers/BonificacaoMiniCover';
 import { DesignacoesMiniCover } from './covers/DesignacoesMiniCover';
+import { FundefMiniCover } from './covers/FundefMiniCover';
 
 interface ProjectCardProps {
   project: Project;
@@ -136,10 +137,12 @@ function ProjectCover({
 
   const isDesignacoesMini = project.id === 'gestao-designacoes-seduc';
   const isBonificacaoMini = project.id === 'sistema-seduc';
+  const isFundefMini = project.id === 'auditoria-fundef-seduc';
   const hasThumbnail = Boolean(project.thumbnail) && !thumbError;
   const hasLiveIframe =
     !isDesignacoesMini &&
     !isBonificacaoMini &&
+    !isFundefMini &&
     !project.thumbnail &&
     !project.disableCoverIframe &&
     Boolean(project.liveUrl) &&
@@ -189,6 +192,8 @@ function ProjectCover({
           <DesignacoesMiniCover prefersReduced={Boolean(prefersReduced)} />
         ) : isBonificacaoMini ? (
           <BonificacaoMiniCover prefersReduced={Boolean(prefersReduced)} />
+        ) : isFundefMini ? (
+          <FundefMiniCover prefersReduced={Boolean(prefersReduced)} />
         ) : hasThumbnail && project.thumbnail ? (
           <>
             <img
