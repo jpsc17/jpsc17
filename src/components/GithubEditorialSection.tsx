@@ -10,7 +10,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { PROFILE } from '../data/profile';
 import { UI_COPY } from '../i18n/translations';
 import { formatDatePtBr } from '../utils/dateUtils';
-import { DitheringEarthBackdrop } from './DitheringEarthBackdrop';
+import { HeroFrameSequence } from './HeroFrameSequence';
 import { KineticSectionTitle } from './KineticSectionTitle';
 import { ScrollReveal } from './ScrollReveal';
 import { TechIcon } from './TechIcon';
@@ -78,7 +78,7 @@ export function GithubEditorialSection() {
       id="github"
       className="relative scroll-mt-24 overflow-x-clip border-t border-[var(--border-hairline)] pt-12"
     >
-      <DitheringEarthBackdrop />
+      <HeroFrameSequence />
       <KineticSectionTitle text="GITHUB" direction={1} />
 
       <div className="relative z-10 flex flex-col gap-8">
