@@ -25,6 +25,8 @@ interface SpotifyTrack {
 }
 
 const DEFAULT_ORIGINS = [
+  'https://jpgomes.vercel.app',
+  'https://jpsc17.vercel.app',
   'https://jpsc17.github.io',
   'http://localhost:5173',
   'http://127.0.0.1:5173',

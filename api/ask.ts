@@ -11,6 +11,8 @@ const WINDOW_MS = 60 * 60 * 1000;
 const ipHits = new Map<string, number[]>();
 
 const DEFAULT_ORIGINS = [
+  'https://jpgomes.vercel.app',
+  'https://jpsc17.vercel.app',
   'https://jpsc17.github.io',
   'http://localhost:5173',
   'http://127.0.0.1:5173',

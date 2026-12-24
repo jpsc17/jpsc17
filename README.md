@@ -1,10 +1,10 @@
 <!-- ══════════════════════════════════════════════════════════════════════════════
      JOÃO PAULO GOMES — GITHUB PROFILE README
-     Integrado ao Portfólio Interativo: https://jpsc17.github.io/jpsc17/
+     Integrado ao Portfólio Interativo: https://jpgomes.vercel.app/
      ══════════════════════════════════════════════════════════════════════════════ -->
 
 <div align="center">
-  <a href="https://jpsc17.github.io/jpsc17/">
+  <a href="https://jpgomes.vercel.app/">
     <img
       src="https://capsule-render.vercel.app/api?type=waving&color=0:060A14,50:0D1425,100:00E599&height=200&section=header&text=Jo%C3%A3o%20Paulo%20Gomes&fontSize=54&fontColor=FFFFFF&fontAlignY=34&desc=Back-end%20%C2%B7%20Dados%20%C2%B7%20Full-Stack&descAlignY=56&descSize=18&descAlign=50&animation=fadeIn"
       width="100%"
@@ -14,7 +14,7 @@
 </div>
 
 <div align="center">
-  <a href="https://jpsc17.github.io/jpsc17/">
+  <a href="https://jpgomes.vercel.app/">
     <img
       src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=19&duration=3200&pause=1000&color=00E599&center=true&vCenter=true&multiline=true&repeat=true&width=700&height=54&lines=Estudante+de+ADS+(UNAMA)+%7C+Estagi%C3%A1rio+de+TI+na+SEDUC-PA;Back-end+com+Node.js%2C+Express%2C+SQLite%2C+Python+%26+SQL+%7C+Full-Stack"
       alt="Estudante de ADS (UNAMA) e Estagiário de TI na SEDUC-PA"
@@ -26,7 +26,7 @@
 
 <!-- Links Principais e Integração com o Portfólio -->
 <div align="center">
-  <a href="https://jpsc17.github.io/jpsc17/">
+  <a href="https://jpgomes.vercel.app/">
     <img src="https://img.shields.io/badge/Portf%C3%B3lio_Interativo-00E599?style=for-the-badge&logo=vercel&logoColor=04120C" alt="Portfólio Interativo" />
   </a>&nbsp;
   <a href="https://www.linkedin.com/in/jo%C3%A3o-paulo-gomes-03036a308/">
@@ -53,10 +53,10 @@
   <h3>Portal do Portfólio</h3>
   <table>
     <tr>
-      <td align="center"><a href="https://jpsc17.github.io/jpsc17/#projetos"><strong>Vitrine de Projetos ao Vivo</strong></a></td>
-      <td align="center"><a href="https://jpsc17.github.io/jpsc17/#github"><strong>Dashboard de Métricas</strong></a></td>
-      <td align="center"><a href="https://jpsc17.github.io/jpsc17/#sobre"><strong>Sobre &amp; Experiência</strong></a></td>
-      <td align="center"><a href="https://jpsc17.github.io/jpsc17/#certificados"><strong>Certificados (49+)</strong></a></td>
+      <td align="center"><a href="https://jpgomes.vercel.app/#projetos"><strong>Vitrine de Projetos ao Vivo</strong></a></td>
+      <td align="center"><a href="https://jpgomes.vercel.app/#github"><strong>Dashboard de Métricas</strong></a></td>
+      <td align="center"><a href="https://jpgomes.vercel.app/#sobre"><strong>Sobre &amp; Experiência</strong></a></td>
+      <td align="center"><a href="https://jpgomes.vercel.app/#certificados"><strong>Certificados (49+)</strong></a></td>
     </tr>
   </table>
 </div>
@@ -217,7 +217,7 @@
 
 <div align="center">
   <p>
-    <a href="https://jpsc17.github.io/jpsc17/#projetos">
+    <a href="https://jpgomes.vercel.app/#projetos">
       <strong>Veja todos os 10 projetos com preview interativo ao vivo no Portfólio &rarr;</strong>
     </a>
   </p>
@@ -228,7 +228,7 @@
 ## Métricas &amp; Consistência
 
 <div align="center">
-  <a href="https://jpsc17.github.io/jpsc17/#github">
+  <a href="https://jpgomes.vercel.app/#github">
     <img
       src="https://streak-stats.demolab.com/?user=jpsc17&theme=github-dark-blue&hide_border=true&background=060A14&border=1E293B&stroke=1E293B&ring=00E599&fire=00E599&currStreakLabel=00E599&sideLabels=94A3B8&currStreakNum=FFFFFF&sideNums=FFFFFF&dates=94A3B8"
       alt="GitHub Streak Stats de João Paulo Gomes"
@@ -251,22 +251,22 @@
       <tr>
         <td><strong>Commits históricos</strong></td>
         <td><code>716</code> commits (<code>673</code> em 2026)</td>
-        <td><a href="https://jpsc17.github.io/jpsc17/#github">Gráficos &amp; Heatmap 53 semanas</a></td>
+        <td><a href="https://jpgomes.vercel.app/#github">Gráficos &amp; Heatmap 53 semanas</a></td>
       </tr>
       <tr>
         <td><strong>Repositórios</strong></td>
         <td><code>45</code> totais (<code>32</code> públicos · <code>13</code> privados)</td>
-        <td><a href="https://jpsc17.github.io/jpsc17/#github">Telemetria no Portfólio</a></td>
+        <td><a href="https://jpgomes.vercel.app/#github">Telemetria no Portfólio</a></td>
       </tr>
       <tr>
         <td><strong>Linguagens principais</strong></td>
         <td><code>TypeScript 53.4%</code> · <code>HTML 11.7%</code> · <code>Jupyter 9.7%</code> · <code>Python 8.5%</code> · <code>PLpgSQL 6.7%</code></td>
-        <td><a href="https://jpsc17.github.io/jpsc17/#github">Distribuição completa</a></td>
+        <td><a href="https://jpgomes.vercel.app/#github">Distribuição completa</a></td>
       </tr>
       <tr>
         <td><strong>Certificações técnicas</strong></td>
         <td><code>49+</code> certificados (Dados &amp; IA, Node.js, Python, Java e Redes Cisco)</td>
-        <td><a href="https://jpsc17.github.io/jpsc17/#certificados">Galeria de Certificados</a></td>
+        <td><a href="https://jpgomes.vercel.app/#certificados">Galeria de Certificados</a></td>
       </tr>
     </tbody>
   </table>
@@ -275,7 +275,7 @@
 ---
 
 <div align="center">
-  <a href="https://jpsc17.github.io/jpsc17/">
+  <a href="https://jpgomes.vercel.app/">
     <img
       src="https://capsule-render.vercel.app/api?type=waving&color=0:060A14,50:0D1425,100:00E599&height=110&section=footer&animation=twinkling"
       width="100%"
