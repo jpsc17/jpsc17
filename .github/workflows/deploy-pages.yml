@@ -20,16 +20,16 @@ jobs:
               <meta charset="UTF-8" />
               <meta name="viewport" content="width=device-width, initial-scale=1.0" />
               <title>João Paulo Gomes — Portfólio</title>
-              <link rel="canonical" href="https://jpsc17.vercel.app/" />
-              <meta http-equiv="refresh" content="0; url=https://jpsc17.vercel.app/" />
+              <link rel="canonical" href="https://jpgomes.vercel.app/" />
+              <meta http-equiv="refresh" content="0; url=https://jpgomes.vercel.app/" />
               <script>
-                window.location.replace("https://jpsc17.vercel.app/" + window.location.hash);
+                window.location.replace("https://jpgomes.vercel.app/" + window.location.hash);
               </script>
             </head>
             <body style="font-family: system-ui, sans-serif; background: #071311; color: #e2f1ee; display: grid; place-items: center; height: 100vh; margin: 0;">
               <p>
                 Redirecionando para o novo portfólio:
-                <a href="https://jpsc17.vercel.app/" style="color: #2dd4bf;">jpsc17.vercel.app</a>...
+                <a href="https://jpgomes.vercel.app/" style="color: #2dd4bf;">jpgomes.vercel.app</a>...
               </p>
             </body>
           </html>
